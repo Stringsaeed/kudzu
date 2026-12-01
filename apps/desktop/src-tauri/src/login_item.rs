@@ -252,7 +252,7 @@ mod macos {
         const PROP_DATA: u32 = 0x7072_6474; // 'prdt'
         const LAUNCHED_AS_LOGIN_ITEM: u32 = 0x6c67_6974; // 'lgit'
         unsafe {
-            let Some(class) = objc2::runtime::AnyClass::get("NSAppleEventManager") else {
+            let Some(class) = objc2::runtime::AnyClass::get(c"NSAppleEventManager") else {
                 return OpenEvent::None;
             };
             // SAFETY: AppKit is loaded in the Tauri process. These are the shared manager's
