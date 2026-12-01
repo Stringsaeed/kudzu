@@ -38,7 +38,7 @@ CI (`.github/workflows/ci.yml`) installs at the root, checks and builds both fro
 
 ## Conventions
 
-- **Commit messages** follow Conventional Commits (`feat:`, `fix:`, `perf:`, …). release-please reads them to version releases and write the changelog. Only commits touching `apps/desktop/` count.
+- **Commit messages** follow Conventional Commits (`feat:`, `fix:`, `perf:`, …). release-please reads them to version releases and write the changelog. Only commits touching `apps/desktop/` count. The pull request title becomes the squash commit, and the `conventional` check rejects a title that is not one of these. The pull request title becomes the squash commit, and the `conventional` check rejects a title that is not one of these.
 - **Library JSON is a contract.** Make additive changes only: new fields are optional or defaulted, so old files and other Macs still decode them.
 - **Sync.** Follow the rules in `kudzu_core::sync` and RELEASING.md:
   - new fields are free (they're JSON keys inside `payload`);
