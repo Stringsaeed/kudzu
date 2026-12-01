@@ -6,6 +6,7 @@ mod cloud;
 mod commands;
 mod host;
 mod hotkey;
+mod login_item;
 mod permissions;
 mod settings;
 mod state;
@@ -39,7 +40,9 @@ pub fn mcp_bridge(dev: bool) -> i32 {
 }
 
 pub fn run() {
-    let started_hidden = std::env::args().any(|a| a == "--hidden");
+    // `--hidden` is what the old LaunchAgent passed. SMAppService can't pass arguments,
+    // so a login launch is also recognized in `login_item`.
+    let explicit_hidden = std::env::args().any(|a| a == "--hidden");
 
     tauri::Builder::default()
         .manage(permissions::Selection::default())
@@ -74,6 +77,9 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .register_asynchronous_uri_scheme_protocol("kzclip", clipboard::protocol_handler)
+        // Windows and Linux only. On macOS this plugin's LaunchAgent records `current_exe()`
+        // (a dev binary, an App Translocation path, or the Mach-O inside the bundle) and never
+        // registers the .app. Login items go through `login_item` instead.
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .setup(move |app| {
             #[cfg(target_os = "macos")]
@@ -87,7 +93,16 @@ pub fn run() {
                 store::Store::load(dir)
             };
             store.note_app_version(&app.package_info().version.to_string());
+            // On macOS this reads SMAppService and drops the old LaunchAgent. Elsewhere it is a no-op.
+            if login_item::sync(&mut store.settings) {
+                store.save_settings();
+            }
             let first_run = store.first_run;
+            let quiet = login_item::start_quietly(
+                explicit_hidden,
+                login_item::current_open_event(),
+                store.settings.launch_at_login && !store.settings.launch_at_login_needs_approval,
+            );
             let clip = clipboard::ClipStore::load(store.dir.join("clipboard"));
             let core = Arc::new(AppCore {
                 app: app.handle().clone(),
@@ -135,7 +150,7 @@ pub fn run() {
                 std::thread::sleep(Duration::from_secs(6 * 3600));
             });
 
-            if !started_hidden || first_run {
+            if !quiet || first_run {
                 windows::show_main(app.handle());
             }
             permissions::resume_after_restart(app.handle());

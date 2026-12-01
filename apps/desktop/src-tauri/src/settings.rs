@@ -45,6 +45,10 @@ pub struct Settings {
     pub app_insertions: HashMap<String, InsertionMethod>,
     #[serde(rename = "launchAtLogin")]
     pub launch_at_login: bool,
+    /// macOS has a login item for this app, but System Settings is still waiting
+    /// for the user to allow it (or the user turned it off there).
+    #[serde(rename = "launchAtLoginNeedsApproval")]
+    pub launch_at_login_needs_approval: bool,
     #[serde(rename = "onboardingCompleted")]
     pub onboarding_completed: bool,
     pub theme: Theme,
@@ -103,6 +107,7 @@ impl Default for Settings {
             denied_bundle_ids: denied,
             app_insertions: MatchingConfig::default_app_insertions(),
             launch_at_login: false,
+            launch_at_login_needs_approval: false,
             onboarding_completed: false,
             theme: Theme::Dark,
             show_in_dock: true,

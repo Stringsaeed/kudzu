@@ -76,6 +76,7 @@ const defaultSettings: Settings = {
   deniedBundleIDs: ["com.1password.1password", "com.apple.keychainaccess"],
   appInsertions: { "com.apple.Terminal": "paste", "com.googlecode.iterm2": "paste" },
   launchAtLogin: true,
+  launchAtLoginNeedsApproval: false,
   onboardingCompleted: true,
   theme: "dark",
   showInDock: true,
