@@ -65,7 +65,7 @@ Use betas for anything risky, sync-format changes above all: run them on your ow
    | `feat!: …` or `BREAKING CHANGE:` | minor | major |
    | `docs:`, `chore:`, `refactor:`, `test:`, `ci:` | no release, hidden from the changelog | same |
 
-   With merge commits (the repo's current style), every commit in the PR is read. With squash merges, the PR title is what counts, so title PRs the same way.
+   The main ruleset allows only squash merges, and the squash commit title is the pull request title, so title the pull request the same way. The `conventional` check rejects a title that is not a Conventional Commit.
 
 2. When you're ready to ship, open the **"chore: release x.y.z"** PR. Release opens it with the Actions token, so GitHub signs the release commit. On that PR, choose **Approve workflows to run**, wait for the **desktop** check, read the changelog, edit it if you like, and squash-merge. The main ruleset allows only squash, and the squash commit is the one that lands on main.
 3. Watch **Actions → Release**. A run takes about 20–30 minutes, most of it compiling two architectures and waiting on Apple's notary service. When it's green:
