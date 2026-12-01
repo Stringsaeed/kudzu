@@ -11,13 +11,50 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Stringsaeed/kudzu/releases/latest">Download for macOS</a> ·
+  <a href="https://kudzu.site/download">Download for macOS</a> ·
+  <a href="https://github.com/Stringsaeed/kudzu/releases/latest">Releases</a> ·
   <a href="https://kudzu.site">Website</a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#development">Build from source</a>
 </p>
 
 <p align="center">macOS 14 Sonoma or later · Apple Silicon and Intel · MIT license</p>
+
+<!--
+  TODO(maintainer): record a short demo on a Mac and commit it at docs/assets/demo.gif.
+  Show a trigger expanding in another app, then the clipboard picker (Control + Option + V).
+  Uncomment the image once the file is in the repo. Leave this comment until then so the
+  README does not show a broken image.
+-->
+<!--
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Demo: type a Kudzu trigger, then open clipboard history">
+</p>
+-->
+
+<p align="center">
+  <img src="apps/website/public/assets/app/library-light.png" width="720" alt="The Kudzu snippet editor, with the email signature snippet, its triggers, and a live preview">
+  <br>
+  <em>Snippet editor. Light theme, sample data, from the website gallery.</em>
+</p>
+
+<p align="center">
+  <img src="apps/website/public/assets/app/picker-light.png" width="720" alt="The Kudzu clipboard picker over the library, with recent copies and a preview of the selected one">
+  <br>
+  <em>Clipboard picker. Light theme, sample data, from the website gallery.</em>
+</p>
+
+## Install
+
+Download the universal DMG from [kudzu.site/download](https://kudzu.site/download). That link follows the latest stable build. The same disk image is on [GitHub Releases](https://github.com/Stringsaeed/kudzu/releases/latest). Open it, drag Kudzu into Applications, and launch it.
+
+Or install with Homebrew:
+
+```sh
+brew install --cask stringsaeed/tap/kudzu
+```
+
+Release builds are signed with an Apple Developer ID and notarized by Apple.
 
 ---
 
@@ -36,13 +73,7 @@ You choose the triggers and the text. Create snippets in the editor, or bring yo
 
 ## Get started
 
-Install with Homebrew:
-
-```sh
-brew install --cask stringsaeed/tap/kudzu
-```
-
-Or download the universal DMG from [GitHub Releases](https://github.com/Stringsaeed/kudzu/releases/latest), drag Kudzu into Applications, and open it.
+After you [install](#install) Kudzu:
 
 1. Follow the setup guide to grant macOS Accessibility access. Kudzu uses it to detect triggers and insert text. The guide also checks the keyboard connection and offers Input Monitoring when needed.
 2. Create a snippet with the trigger `;hello` and the content `Hello from Kudzu!`.
@@ -181,7 +212,7 @@ For more detail, read the [desktop guide](apps/desktop/README.md), [website guid
 
 ## Contributing
 
-Bug reports, fixes, and improvements are welcome. [Open an issue](https://github.com/Stringsaeed/kudzu/issues) with steps to reproduce, your macOS version, and the app where the problem occurs. Use sample snippet content when sharing a reproduction.
+Bug reports, fixes, and improvements are welcome. Questions belong in [GitHub Discussions](https://github.com/Stringsaeed/kudzu/discussions). For a bug, [open an issue](https://github.com/Stringsaeed/kudzu/issues) with steps to reproduce, your macOS version, and the app where the problem occurs. Use sample snippet content when sharing a reproduction.
 
 Before making changes, read [AGENTS.md](AGENTS.md) for the project conventions. Run the checks relevant to your change, keep pull requests focused, and use Conventional Commits such as `fix: restore cursor after expansion`.
 

@@ -9,6 +9,13 @@ import { worstCase, worstComparison } from "@/lib/worst-case";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** "A and B", or "A, B, and C" once a page cites more than two sources. */
+function sourceSeparator(index: number, count: number) {
+  if (index === 0) return null;
+  if (index === count - 1) return count === 2 ? " and " : ", and ";
+  return ", ";
+}
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -116,7 +123,7 @@ export default async function ComparisonPage({ params }: Props) {
         {item.name} details were checked on {item.checked} and can change, so please confirm them with{" "}
         {item.sources.map((source, index) => (
           <span key={source.href}>
-            {index > 0 && " and "}
+            {sourceSeparator(index, item.sources.length)}
             <a href={source.href} target="_blank" rel="noopener noreferrer">
               {source.label}
             </a>
