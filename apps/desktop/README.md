@@ -131,6 +131,8 @@ The user's per-item secret choice in clipboard history (`secretOverride`) also a
 
 Every action has a shortcut. <kbd>⌘K</kbd> opens the command menu and <kbd>⌘/</kbd> shows the cheat sheet.
 
+A global shortcut that holds Control, Option, Shift, and Command (the Hyper key, often one physical key from Karabiner, Raycast, or Hyperkey) is drawn as <kbd>✦</kbd>. Kudzu still stores and registers those four modifiers, so a shortcut saved earlier keeps working. A chord with fewer modifiers keeps its own symbols.
+
 <kbd>⌘N</kbd> new · <kbd>⌘F</kbd> filter · <kbd>⌘L</kbd> list · <kbd>⌘E</kbd> editor · <kbd>Esc</kbd> back to list ·
 <kbd>↑↓</kbd>/<kbd>J K</kbd> move · <kbd>⇧↑↓</kbd> extend selection · <kbd>⌘⌫</kbd> delete (undoable) · <kbd>⌘D</kbd> duplicate ·
 <kbd>⌘⇧F</kbd> favorite · <kbd>⌘⇧E</kbd> on/off · <kbd>⌘⇧P</kbd> pause · <kbd>⌘1–5</kbd> views · <kbd>⌘,</kbd> settings.

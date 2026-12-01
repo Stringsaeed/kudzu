@@ -1,5 +1,5 @@
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import { isMac, keyLabels } from "@/lib/keys"
+import { keyLabels, speakLabels, spokenShortcut } from "@/lib/keys"
 import { cn } from "@/lib/utils"
 
 const TONES = {
@@ -44,40 +44,21 @@ export function Shortcut({
       ))}
     </KbdGroup>
   )
-  if (!spoken || !combo) return caps
+  // Keycaps are hidden from assistive tech. A shortcut inside a sentence still needs words,
+  // including "Hyper" when the four modifiers are drawn as one glyph.
+  const speech = spoken ? (combo ? spokenShortcut(combo) : speakLabels(labels)) : ""
+  if (!speech) return caps
   return (
     <>
       {caps}
-      <span className="sr-only">{spokenShortcut(combo)}</span>
+      <span className="sr-only">{speech}</span>
     </>
   )
 }
 
-/** Words for a combo, e.g. "mod+enter" → "Command Return". */
-export function spokenShortcut(combo: string): string {
-  const words: Record<string, string> = {
-    mod: isMac ? "Command" : "Control",
-    ctrl: "Control",
-    shift: "Shift",
-    alt: isMac ? "Option" : "Alt",
-    enter: isMac ? "Return" : "Enter",
-    escape: "Escape",
-    esc: "Escape",
-    tab: "Tab",
-    space: "Space",
-    backspace: "Delete",
-    up: "Up Arrow",
-    down: "Down Arrow",
-    left: "Left Arrow",
-    right: "Right Arrow",
-  }
-  return combo
-    .split("+")
-    .map((k) => words[k.toLowerCase()] ?? k.toUpperCase())
-    .join(" ")
-}
+export { spokenShortcut }
 
-/** Accessible description for a shortcut, e.g. aria-keyshortcuts="Meta+N". */
+/** Machine-readable shortcut for aria-keyshortcuts. Hyper stays the four real modifiers. */
 export function ariaShortcut(combo: string): string {
   return combo
     .split("+")

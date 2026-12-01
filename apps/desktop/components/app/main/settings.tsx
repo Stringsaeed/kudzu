@@ -22,7 +22,7 @@ import { Switch } from "@/components/ui/switch"
 import { formatBytes, RETENTION_OPTIONS, retentionLabel, useClipboard } from "@/lib/clipboard"
 import { api, isTauri } from "@/lib/backend"
 import { appName, useInstalledApps } from "@/lib/apps"
-import { acceleratorFromEvent, acceleratorLabels } from "@/lib/keys"
+import { acceleratorAccessibleName, acceleratorFromEvent, acceleratorLabels } from "@/lib/keys"
 import { useStore, type SettingsSection } from "@/lib/store"
 import { relativeTime } from "@/lib/stats"
 import { applyTheme } from "@/lib/theme"
@@ -85,7 +85,7 @@ export function HotkeyRecorder({ value, onChange, label = "Quick search shortcut
   return (
     <button
       type="button"
-      aria-label={recording ? "Press the new shortcut, or Escape to cancel" : `${label}: ${acceleratorLabels(value).join(" ")}. Press to change.`}
+      aria-label={recording ? "Press the new shortcut, or Escape to cancel" : `${label}: ${acceleratorAccessibleName(value)}. Press to change.`}
       onClick={() => {
         setCaptured(false)
         setRecording(true)

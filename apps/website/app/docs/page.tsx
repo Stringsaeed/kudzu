@@ -121,6 +121,11 @@ export default function DocsPage() {
               </tbody>
             </table>
           </div>
+          <p>
+            Quick search and clipboard history can use a different shortcut. Change either one in
+            Settings. When the shortcut holds Control, Option, Shift, and Command together, Kudzu
+            shows that Hyper key as <kbd>✦</kbd>.
+          </p>
 
           <h2 id="clipboard">Clipboard history</h2>
           <p>

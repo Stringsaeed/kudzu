@@ -1,14 +1,95 @@
 // Keyboard helpers: one shortcut grammar ("mod+shift+k") shared by handlers and hint labels.
+//
+// The Hyper key is Control, Option, Shift, and Command held together, usually one physical key
+// from Karabiner, Raycast, or Hyperkey. Accelerators stay stored as those four modifiers so
+// global shortcut registration is unchanged. Display collapses them to ✦, the mark Raycast uses.
 
 export const isMac = typeof navigator !== "undefined" ? /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) : true
 
-const SYMBOLS: Record<string, string> = isMac
-  ? { mod: "⌘", cmd: "⌘", ctrl: "⌃", control: "⌃", alt: "⌥", option: "⌥", shift: "⇧", enter: "↵", backspace: "⌫", delete: "⌫", escape: "esc", up: "↑", down: "↓", left: "←", right: "→", tab: "⇥", space: "Space" }
-  : { mod: "Ctrl", cmd: "Ctrl", ctrl: "Ctrl", control: "Ctrl", alt: "Alt", option: "Alt", shift: "Shift", enter: "Enter", backspace: "Backspace", delete: "Del", escape: "Esc", up: "↑", down: "↓", left: "←", right: "→", tab: "Tab", space: "Space" }
+/** Single glyph for a Hyper chord. U+2726, the same mark Raycast draws. */
+export const HYPER_GLYPH = "✦"
 
-/** Splits a shortcut into display keys: "mod+shift+k" → ["⌘", "⇧", "K"]. */
-export function keyLabels(combo: string): string[] {
-  return combo.split("+").map((k) => SYMBOLS[k.toLowerCase()] ?? (k.length === 1 ? k.toUpperCase() : k))
+const MAC_SYMBOLS: Record<string, string> = {
+  mod: "⌘", cmd: "⌘", ctrl: "⌃", control: "⌃", alt: "⌥", option: "⌥", shift: "⇧",
+  enter: "↵", backspace: "⌫", delete: "⌫", escape: "esc", up: "↑", down: "↓", left: "←", right: "→", tab: "⇥", space: "Space",
+}
+const OTHER_SYMBOLS: Record<string, string> = {
+  mod: "Ctrl", cmd: "Ctrl", ctrl: "Ctrl", control: "Ctrl", alt: "Alt", option: "Alt", shift: "Shift",
+  enter: "Enter", backspace: "Backspace", delete: "Del", escape: "Esc", up: "↑", down: "↓", left: "←", right: "→", tab: "Tab", space: "Space",
+}
+
+type ModifierKind = "ctrl" | "alt" | "shift" | "cmd"
+
+/** Which Hyper modifier a token is. `mod` and CommandOrControl follow the platform: Command on Mac, Control elsewhere. */
+function modifierKind(token: string, mac: boolean): ModifierKind | null {
+  switch (token.toLowerCase()) {
+    case "ctrl":
+    case "control":
+      return "ctrl"
+    case "alt":
+    case "option":
+      return "alt"
+    case "shift":
+      return "shift"
+    case "cmd":
+    case "command":
+    case "meta":
+    case "super":
+      return "cmd"
+    case "mod":
+    case "cmdorctrl":
+    case "commandorcontrol":
+      return mac ? "cmd" : "ctrl"
+    default:
+      return null
+  }
+}
+
+function isHyper(parts: string[], mac: boolean): boolean {
+  const kinds = new Set<ModifierKind>()
+  for (const part of parts) {
+    const kind = modifierKind(part, mac)
+    if (kind) kinds.add(kind)
+  }
+  return kinds.size === 4
+}
+
+/** Labels each token, or replaces a full Hyper chord with one mark and the remaining keys, in order. */
+function mapParts(parts: string[], mac: boolean, label: (token: string) => string, hyper: string): string[] {
+  if (!isHyper(parts, mac)) return parts.map(label)
+  const out: string[] = []
+  let placed = false
+  for (const part of parts) {
+    if (modifierKind(part, mac)) {
+      if (!placed) {
+        out.push(hyper)
+        placed = true
+      }
+    } else {
+      out.push(label(part))
+    }
+  }
+  return out
+}
+
+function symbols(mac: boolean): Record<string, string> {
+  return mac ? MAC_SYMBOLS : OTHER_SYMBOLS
+}
+
+function comboLabel(token: string, mac: boolean): string {
+  return symbols(mac)[token.toLowerCase()] ?? (token.length === 1 ? token.toUpperCase() : token)
+}
+
+function acceleratorToken(token: string, mac: boolean): string {
+  const k = token.toLowerCase()
+  if (k === "commandorcontrol" || k === "cmdorctrl") return mac ? "⌘" : "Ctrl"
+  if (k === "super" || k === "command" || k === "cmd" || k === "meta") return mac ? "⌘" : "Win"
+  return symbols(mac)[k] ?? (token.length === 1 ? token.toUpperCase() : token)
+}
+
+/** Splits a shortcut into display keys: "mod+shift+k" → ["⌘", "⇧", "K"]. `mac` overrides this machine (tests). */
+export function keyLabels(combo: string, mac = isMac): string[] {
+  return mapParts(combo.split("+"), mac, (token) => comboLabel(token, mac), HYPER_GLYPH)
 }
 
 /** Whether a keyboard event matches a combo such as "mod+k", "shift+?", "alt+up". */
@@ -53,23 +134,79 @@ export function isEditable(target: EventTarget | null): boolean {
   return !!target.closest(".cm-editor")
 }
 
-/** Accelerator string ("Control+Alt+Space") → display keys. */
-export function acceleratorLabels(accel: string): string[] {
-  return accel.split("+").map((p) => {
-    const k = p.toLowerCase()
-    if (k === "commandorcontrol" || k === "cmdorctrl") return isMac ? "⌘" : "Ctrl"
-    if (k === "super" || k === "command" || k === "cmd" || k === "meta") return isMac ? "⌘" : "Win"
-    return SYMBOLS[k] ?? (p.length === 1 ? p.toUpperCase() : p)
-  })
+/** Accelerator string ("Control+Alt+Space") → display keys. A Hyper chord is ["✦", key]. */
+export function acceleratorLabels(accel: string, mac = isMac): string[] {
+  return mapParts(accel.split("+"), mac, (token) => acceleratorToken(token, mac), HYPER_GLYPH)
+}
+
+/** Accessible name for an accelerator. The Hyper glyph is spoken as "Hyper"; other labels stay as drawn. */
+export function acceleratorAccessibleName(accel: string, mac = isMac): string {
+  return acceleratorLabels(accel, mac).map((label) => (label === HYPER_GLYPH ? "Hyper" : label)).join(" ")
+}
+
+const SPOKEN_GLYPHS: Record<string, string> = {
+  "✦": "Hyper",
+  "⌘": "Command",
+  "⌃": "Control",
+  "⌥": "Option",
+  "⇧": "Shift",
+  "↵": "Return",
+  "⌫": "Delete",
+  "⇥": "Tab",
+  "↑": "Up Arrow",
+  "↓": "Down Arrow",
+  "←": "Left Arrow",
+  "→": "Right Arrow",
+  esc: "Escape",
+  Space: "Space",
+  Ctrl: "Control",
+  Alt: "Alt",
+  Shift: "Shift",
+  Win: "Windows",
+  Enter: "Enter",
+  Backspace: "Delete",
+  Del: "Delete",
+  Esc: "Escape",
+  Tab: "Tab",
+}
+
+/** Words for already-rendered key labels, e.g. ["✦", "K"] → "Hyper K". */
+export function speakLabels(labels: string[]): string {
+  return labels.map((label) => SPOKEN_GLYPHS[label] ?? label).join(" ")
+}
+
+/** Words for a combo, e.g. "mod+enter" → "Command Return". A Hyper chord starts with "Hyper". */
+export function spokenShortcut(combo: string, mac = isMac): string {
+  const words: Record<string, string> = {
+    mod: mac ? "Command" : "Control",
+    ctrl: "Control",
+    control: "Control",
+    shift: "Shift",
+    alt: mac ? "Option" : "Alt",
+    option: mac ? "Option" : "Alt",
+    cmd: mac ? "Command" : "Control",
+    command: "Command",
+    enter: mac ? "Return" : "Enter",
+    escape: "Escape",
+    esc: "Escape",
+    tab: "Tab",
+    space: "Space",
+    backspace: "Delete",
+    up: "Up Arrow",
+    down: "Down Arrow",
+    left: "Left Arrow",
+    right: "Right Arrow",
+  }
+  return mapParts(combo.split("+"), mac, (token) => words[token.toLowerCase()] ?? token.toUpperCase(), "Hyper").join(" ")
 }
 
 /** Builds a Tauri accelerator from a keydown, or null if it's only modifiers / has none. */
-export function acceleratorFromEvent(e: KeyboardEvent): string | null {
+export function acceleratorFromEvent(e: KeyboardEvent, mac = isMac): string | null {
   const mods: string[] = []
   if (e.ctrlKey) mods.push("Control")
   if (e.altKey) mods.push("Alt")
   if (e.shiftKey) mods.push("Shift")
-  if (e.metaKey) mods.push(isMac ? "Command" : "Super")
+  if (e.metaKey) mods.push(mac ? "Command" : "Super")
   const code = e.code
   let key: string | null = null
   if (/^Key[A-Z]$/.test(code)) key = code.slice(3)

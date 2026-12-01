@@ -101,18 +101,47 @@ fn glyph_for(status: &EngineStatus) -> Glyph {
     }
 }
 
+/// Control, Option, Shift, and Command together. Same mark the settings UI draws.
+const HYPER: &str = "✦";
+
+fn modifier_bit(key: &str) -> u8 {
+    match key.to_ascii_lowercase().as_str() {
+        "control" | "ctrl" => 0b0001,
+        "alt" | "option" => 0b0010,
+        "shift" => 0b0100,
+        "command" | "cmd" | "super" | "meta" | "cmdorctrl" | "commandorcontrol" => 0b1000,
+        _ => 0,
+    }
+}
+
+fn key_glyph(key: &str) -> String {
+    match key.to_ascii_lowercase().as_str() {
+        "control" | "ctrl" => "⌃".to_string(),
+        "alt" | "option" => "⌥".to_string(),
+        "shift" => "⇧".to_string(),
+        "command" | "cmd" | "super" | "meta" | "cmdorctrl" | "commandorcontrol" => "⌘".to_string(),
+        other => other.trim_start_matches("key").to_uppercase(),
+    }
+}
+
+/// Menu-bar hint. A Hyper chord is one ✦ plus the key; anything short of all four modifiers stays as it was.
 fn hotkey_label(accel: &str) -> String {
-    accel
-        .split('+')
-        .map(|k| match k.to_ascii_lowercase().as_str() {
-            "control" | "ctrl" => "⌃".to_string(),
-            "alt" | "option" => "⌥".to_string(),
-            "shift" => "⇧".to_string(),
-            "command" | "cmd" | "super" | "meta" | "cmdorctrl" | "commandorcontrol" => "⌘".to_string(),
-            other => other.trim_start_matches("key").to_uppercase(),
-        })
-        .collect::<Vec<_>>()
-        .join("")
+    let parts: Vec<&str> = accel.split('+').filter(|part| !part.is_empty()).collect();
+    let mask = parts.iter().fold(0u8, |mask, part| mask | modifier_bit(part));
+    let hyper = mask == 0b1111;
+    let mut out = String::new();
+    let mut wrote_hyper = false;
+    for part in parts {
+        if hyper && modifier_bit(part) != 0 {
+            if !wrote_hyper {
+                out.push_str(HYPER);
+                wrote_hyper = true;
+            }
+            continue;
+        }
+        out.push_str(&key_glyph(part));
+    }
+    out
 }
 
 pub fn summary(status: &EngineStatus) -> String {
@@ -322,4 +351,29 @@ pub fn set_update(app: &AppHandle, state: &UpdateState) {
     let ready = matches!(state, UpdateState::Ready { .. });
     UPDATE_DOT.store(ready, Ordering::Relaxed);
     refresh_icon(app);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::hotkey_label;
+
+    #[test]
+    fn partial_modifiers_keep_their_glyphs() {
+        assert_eq!(hotkey_label("Control+Alt+Space"), "⌃⌥SPACE");
+        assert_eq!(hotkey_label("Control+Alt+V"), "⌃⌥V");
+        assert_eq!(hotkey_label("Control+Alt+Shift+Space"), "⌃⌥⇧SPACE");
+        assert_eq!(hotkey_label("Control+Alt+Shift+V"), "⌃⌥⇧V");
+        assert_eq!(hotkey_label("Command+Shift+P"), "⌘⇧P");
+        assert_eq!(hotkey_label("Control+Option+Command+K"), "⌃⌥⌘K");
+        assert_eq!(hotkey_label("Alt+V"), "⌥V");
+    }
+
+    #[test]
+    fn four_modifiers_collapse_to_hyper() {
+        assert_eq!(hotkey_label("Control+Alt+Shift+Command+K"), "✦K");
+        assert_eq!(hotkey_label("Command+Option+Shift+Ctrl+Space"), "✦SPACE");
+        assert_eq!(hotkey_label("shift+super+alt+control+F5"), "✦F5");
+        assert_eq!(hotkey_label("Meta+Alt+Shift+Control+1"), "✦1");
+        assert_eq!(hotkey_label("CommandOrControl+Control+Alt+Shift+Semicolon"), "✦SEMICOLON");
+    }
 }
