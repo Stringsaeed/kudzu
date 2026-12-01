@@ -13,6 +13,7 @@ pub enum Slot {
 }
 
 /// Normalizes the UI's accelerator ("Control+Alt+Space", "Command+Shift+Semicolon") for the plugin.
+/// A Hyper shortcut is stored as Control+Alt+Shift+Command plus the key. The ✦ glyph is display-only.
 fn normalize(accel: &str) -> String {
     accel
         .split('+')
@@ -82,5 +83,21 @@ pub fn unregister(app: &AppHandle, slot: Slot) {
     let previous = mine.lock().take();
     if let Some(p) = previous.as_deref().and_then(parse) {
         let _ = app.global_shortcut().unregister(p);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse;
+
+    #[test]
+    fn hyper_accelerator_parses_as_the_four_modifiers() {
+        let hyper = parse("Control+Alt+Shift+Command+K").expect("hyper chord");
+        let reordered = parse("Command+Option+Shift+Control+K").expect("same chord, other order");
+        let partial = parse("Control+Alt+Shift+K").expect("three modifiers");
+        let plain = parse("Control+Alt+K").expect("two modifiers");
+        assert_eq!(hyper.id(), reordered.id(), "registration ignores modifier order");
+        assert_ne!(hyper.id(), partial.id());
+        assert_ne!(partial.id(), plain.id());
     }
 }
