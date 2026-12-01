@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/Stringsaeed/kudzu/compare/v0.7.0...v0.8.0) (2026-12-01)
+
+
+### Features
+
+* **desktop:** show Hyper shortcuts as one glyph ([#50](https://github.com/Stringsaeed/kudzu/issues/50)) ([cd52803](https://github.com/Stringsaeed/kudzu/commit/cd528037158e64db0c6f17cb2a0f66420f0df554))
+
+
+### Fixes
+
+* **desktop:** give the native paste test time to build the Swift module cache ([#45](https://github.com/Stringsaeed/kudzu/issues/45)) ([f09c779](https://github.com/Stringsaeed/kudzu/commit/f09c779db9d3bf47137eb40b31353333f580fec8))
+* **desktop:** make Open at login register the Kudzu app ([#48](https://github.com/Stringsaeed/kudzu/issues/48)) ([52b1f43](https://github.com/Stringsaeed/kudzu/commit/52b1f43f5f47e92ba0c8ac5d82a4e47d51817c81))
+
 ## [0.7.0](https://github.com/Stringsaeed/kudzu/compare/v0.6.0...v0.7.0) (2026-11-10)
 
 
