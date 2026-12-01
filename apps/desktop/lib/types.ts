@@ -71,6 +71,8 @@ export interface Settings {
   /** Per-app insertion overrides. */
   appInsertions: Record<string, InsertionMethod>
   launchAtLogin: boolean
+  /** macOS registered the login item, but System Settings still has to allow it. */
+  launchAtLoginNeedsApproval: boolean
   onboardingCompleted: boolean
   theme: ThemePreference
   /** Show the dock icon while the main window is open (macOS). */

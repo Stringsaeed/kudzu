@@ -283,7 +283,7 @@ pub fn delete_group(core: Core, id: Uuid, delete_snippets: bool) {
 
 #[tauri::command]
 pub fn update_settings(app: AppHandle, core: Core, patch: serde_json::Value) -> Res<Settings> {
-    let (old, new) = {
+    let (old, mut new) = {
         let mut s = core.store.lock();
         let old = s.settings.clone();
         let mut value = serde_json::to_value(&s.settings).map_err(err)?;
@@ -296,10 +296,19 @@ pub fn update_settings(app: AppHandle, core: Core, patch: serde_json::Value) -> 
         (old, s.settings.clone())
     };
     if old.launch_at_login != new.launch_at_login {
-        use tauri_plugin_autostart::ManagerExt;
-        let r = if new.launch_at_login { app.autolaunch().enable() } else { app.autolaunch().disable() };
-        if let Err(e) = r {
-            log::warn!("autostart: {e}");
+        match crate::login_item::apply(&app, new.launch_at_login) {
+            Ok(state) => {
+                let mut s = core.store.lock();
+                s.settings.launch_at_login = state.launch_at_login;
+                s.settings.launch_at_login_needs_approval = state.needs_approval;
+                new = s.settings.clone();
+            }
+            Err(message) => {
+                // The patch was written into the store above. Put it back so a failed
+                // login-item change doesn't stick in memory or on disk.
+                core.store.lock().settings = old;
+                return Err(message);
+            }
         }
     }
     #[cfg(target_os = "macos")]

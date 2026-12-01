@@ -230,8 +230,22 @@ function General() {
             ]}
           />
         </Row>
-        <Row title="Open at login" description="Kudzu lives in the menu bar and starts with your Mac." htmlFor="login">
-          <Switch id="login" checked={settings.launchAtLogin} onCheckedChange={(launchAtLogin) => void update({ launchAtLogin })} />
+        <Row
+          title="Open at login"
+          description={
+            settings.launchAtLoginNeedsApproval
+              ? "macOS is waiting for you to allow Kudzu in System Settings, under General, Login Items."
+              : "Kudzu lives in the menu bar and starts with your Mac."
+          }
+          htmlFor="login"
+        >
+          <Switch
+            id="login"
+            checked={settings.launchAtLogin}
+            onCheckedChange={(launchAtLogin) => {
+              void update({ launchAtLogin }).catch((e) => toast.error("Open at login didn't change", { description: String(e) }))
+            }}
+          />
         </Row>
         {platform !== "windows" && platform !== "linux" && (
           <Row title="Show in Dock while open" description="Otherwise Kudzu only appears in the menu bar." htmlFor="dock">

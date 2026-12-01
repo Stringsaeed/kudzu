@@ -92,6 +92,7 @@ export const useStore = create<Store>((set, get) => ({
     deniedBundleIDs: [],
     appInsertions: {},
     launchAtLogin: false,
+    launchAtLoginNeedsApproval: false,
     onboardingCompleted: true,
     theme: "dark",
     showInDock: true,
@@ -283,9 +284,15 @@ export const useStore = create<Store>((set, get) => ({
   },
 
   updateSettings: async (patch) => {
-    set((s) => ({ settings: { ...s.settings, ...patch } }))
-    const settings = await api.updateSettings(patch)
-    set({ settings })
+    const previous = get().settings
+    set({ settings: { ...previous, ...patch } })
+    try {
+      const settings = await api.updateSettings(patch)
+      set({ settings })
+    } catch (error) {
+      set({ settings: previous })
+      throw error
+    }
   },
 
   setPaused: async (paused) => {
