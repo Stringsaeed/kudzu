@@ -5,7 +5,7 @@ import { comparisons } from "@/lib/compare";
 import { pageMetadata } from "@/lib/metadata";
 
 const description =
-  "How Kudzu compares with Espanso, TextExpander, and Raycast, including when another app is the better choice.";
+  "How Kudzu compares with Espanso, TextExpander, Raycast, Maccy, aText, and Paste, including when another app is the better choice.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Text expander alternatives for Mac: Kudzu compared",

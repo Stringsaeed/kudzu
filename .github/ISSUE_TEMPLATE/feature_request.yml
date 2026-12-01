@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest a change to Kudzu
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Please search existing issues and discussions first, so this does not repeat one.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: The job you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should Kudzu do?
+      description: The behavior you want. A short example helps (a trigger, a shortcut, or the app you were in).
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: How often this comes up, or a link to a discussion.
+    validations:
+      required: false

@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in Kudzu did not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Questions belong in GitHub Discussions. Search existing issues before you open a new one, and remove passwords, keys, and other private text.
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: From the Apple menu, About This Mac. For example, 15.2.
+      placeholder: "15.2"
+    validations:
+      required: true
+  - type: input
+    id: kudzu
+    attributes:
+      label: Kudzu version
+      description: Settings, then About.
+      placeholder: "0.7.0"
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App where expansion failed
+      description: The app you were typing in. Leave this blank if the bug is not about expansion.
+      placeholder: TextEdit, Slack, Chrome
+    validations:
+      required: false
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Sample snippet
+      description: The trigger and the snippet content. Replace anything private with placeholders.
+      placeholder: |
+        Trigger: ;sig
+        Content: Hello {{field name="Name"}}
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        1. Open TextEdit and type ;sig
+        2. Expected the form, then the signature
+        3. Nothing expanded
+    validations:
+      required: true
