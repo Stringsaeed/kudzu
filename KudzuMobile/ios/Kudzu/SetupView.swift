@@ -7,17 +7,6 @@ struct SetupView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
-        VStack(alignment: .leading, spacing: 12) {
-          KudzuBrandMark()
-          Text("Mac snippets, phone keyboard.")
-            .font(KudzuTheme.display(26, weight: .medium))
-            .foregroundStyle(KudzuTheme.ink(for: colorScheme))
-          Text("Kudzu’s custom keyboard expands typed triggers and can open a searchable snippet list. Snippets sync with Mac Kudzu over iCloud.")
-            .font(KudzuTheme.body(15))
-            .foregroundStyle(KudzuTheme.muted(for: colorScheme))
-            .fixedSize(horizontal: false, vertical: true)
-        }
-
         syncCard
         keyboardCard
       }

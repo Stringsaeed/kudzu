@@ -17,6 +17,14 @@ struct SnippetEditorView: View {
 
   private var isNew: Bool { snippetId == nil }
 
+  private var headerTitle: String {
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmed.isEmpty { return trimmed }
+    let firstTrigger = parseTriggers(triggersText).first
+    if let firstTrigger, !firstTrigger.isEmpty { return firstTrigger }
+    return isNew ? "New snippet" : "Snippet"
+  }
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
@@ -70,25 +78,27 @@ struct SnippetEditorView: View {
                 .fill(KudzuTheme.danger.opacity(0.12))
             )
         }
-
-        Button("Save snippet") { save() }
-          .buttonStyle(KudzuPrimaryButtonStyle())
-
-        if !isNew {
-          Button("Delete", role: .destructive) {
-            deleteSnippet()
-          }
-          .font(KudzuTheme.body(16, weight: .semibold))
-          .foregroundStyle(KudzuTheme.danger)
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 12)
-        }
       }
       .padding(20)
     }
     .kudzuScreenChrome()
-    .navigationTitle(isNew ? "New snippet" : "Edit snippet")
+    .navigationTitle(headerTitle)
     .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      if !isNew {
+        ToolbarItem(placement: .destructiveAction) {
+          Button("Delete", role: .destructive) {
+            deleteSnippet()
+          }
+          .foregroundStyle(KudzuTheme.danger)
+        }
+      }
+      ToolbarItem(placement: .confirmationAction) {
+        Button("Save") { save() }
+          .font(KudzuTheme.body(16, weight: .semibold))
+          .foregroundStyle(KudzuTheme.iris)
+      }
+    }
     .onAppear(perform: load)
   }
 

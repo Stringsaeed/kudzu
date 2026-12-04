@@ -47,9 +47,10 @@ struct SnippetListView: View {
         NavigationLink {
           SnippetEditorView(snippetId: nil)
         } label: {
-          Text("Add")
-            .font(KudzuTheme.body(15, weight: .semibold))
+          Image(systemName: "plus")
+            .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(KudzuTheme.iris)
+            .accessibilityLabel("Add snippet")
         }
       }
     }
