@@ -5,6 +5,7 @@ Kudzu is a macOS text expander. The app lives in `apps/desktop/`: a Tauri 2 shel
 ## Layout
 
 - The root is a pnpm workspace with Turborepo. `apps/desktop/` and `apps/website/` keep separate app configs; dependencies resolve through the root lockfile. Run installs at the root.
+- `apps/ios/`: native SwiftUI host + KeyboardKit keyboard (XcodeGen). See `apps/ios/README.md`. App icon is the shared Icon Composer doc at `apps/desktop/design/app-icon/Kudzu.icon`.
 - `packages/oxlint-config` and `packages/typescript-config`: shared frontend checks. Use Oxlint for linting and TypeScript for type checks.
 - `apps/website/`: the Next.js App Router marketing site for kudzu.site. See `apps/website/README.md` for its components and Vercel settings.
 - `apps/desktop/src-tauri/crates/kudzu-core`: pure Rust, with no OS APIs. Types, the template parser and renderer, the trigger matcher, Espanso and JSON interchange, backups, dedupe, and the iCloud sync model (`sync.rs`). Anything that can be unit-tested goes here.

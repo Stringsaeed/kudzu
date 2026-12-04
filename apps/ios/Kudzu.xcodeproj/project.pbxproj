@@ -1,0 +1,638 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0DAD5817CE683F831360B130 /* KudzuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8C2BBD8930B505DDD010A12 /* KudzuApp.swift */; };
+		380BA0A7B50F47E0D1DDDBA4 /* SnippetBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A002F53153E41496B8D55961 /* SnippetBoard.swift */; };
+		40942BC696EABEE934747D75 /* KudzuCloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA22E1BDEC709B47E02C6B28 /* KudzuCloudSync.swift */; };
+		4CE3283619271777F430EE76 /* KeyboardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 74D2513B66BD543F5A658D02 /* KeyboardKit */; };
+		54F10DF4D254828AEE4ECBAE /* KudzuActionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05DBC24294D8BB3EBBC44CD /* KudzuActionHandler.swift */; };
+		656323976D37B7D00548E235 /* KudzuKeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B96ADDAFB80CA5F34BC73D4 /* KudzuKeyboardView.swift */; };
+		73A98ED3DD75076AF2F5DE4B /* SnippetEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB33DFF40E1D34A17FB1D139 /* SnippetEditorView.swift */; };
+		7B2507DF45508560D279946A /* SnippetLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */; };
+		7D58249D82B40A40B631A21A /* SnippetListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16FAA44B973D4DB5F3D9ACB4 /* SnippetListView.swift */; };
+		828F7272844109311982959A /* KudzuBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6B5368B40F60BC540435A9A /* KudzuBrand.swift */; };
+		8AF6F13FA5D236420B1D34DC /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38D96AE60235EDF01EA0799 /* SetupView.swift */; };
+		8E1B2F7D47173ABCC4F3D3D4 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31087ED8B76A50244194FEB /* RootTabView.swift */; };
+		8E5EB1A166482E2B8457068F /* PaperMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 35ACA521224224B6ABBC50D4 /* PaperMono.ttf */; };
+		95DF73D1296E188270B2D10C /* KudzuBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6B5368B40F60BC540435A9A /* KudzuBrand.swift */; };
+		A15C89C2580FE786A60A30C7 /* SnippetLibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8044E97A0B62B807350C97C /* SnippetLibraryModel.swift */; };
+		A991A600FEB22CD642D82105 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6345584C854EE1E7CA1CD7 /* KeyboardViewController.swift */; };
+		B46F17433F7464E163C5CC7E /* KudzuKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5948DBF6A7B5DD0B80BBB8D8 /* KudzuKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C1A6B7F4DEB4EAC09BADE464 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7664055E11143AB81F34595A /* Assets.xcassets */; };
+		CB54E20BA4E6FE85E7190818 /* KeyboardApp+Kudzu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C2E04D8329E213B7746DDB /* KeyboardApp+Kudzu.swift */; };
+		E2769814233367BB69AFE3E4 /* Kudzu.icon in Resources */ = {isa = PBXBuildFile; fileRef = 23108513BDC345F97FACEC56 /* Kudzu.icon */; };
+		EB4BDE3B9887084863ED2C41 /* SnippetLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */; };
+		F06D1792771811C2243D3F36 /* KudzuTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDC29401F43987C04C1519A /* KudzuTheme.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		04FBBCC24CB3ECBC19E7F7E3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F89E70D8FBC2F7FBE6B40BE7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C7CC798FE88DEC0CE0650216;
+			remoteInfo = KudzuKeyboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		612CF630E0F20E3E9032CB35 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B46F17433F7464E163C5CC7E /* KudzuKeyboard.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0654064B9B5720C5B6B25DEC /* KudzuKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KudzuKeyboard.entitlements; sourceTree = "<group>"; };
+		16FAA44B973D4DB5F3D9ACB4 /* SnippetListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetListView.swift; sourceTree = "<group>"; };
+		23108513BDC345F97FACEC56 /* Kudzu.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Kudzu.icon; sourceTree = "<group>"; };
+		35ACA521224224B6ABBC50D4 /* PaperMono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = PaperMono.ttf; sourceTree = "<group>"; };
+		3CDC29401F43987C04C1519A /* KudzuTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuTheme.swift; sourceTree = "<group>"; };
+		5948DBF6A7B5DD0B80BBB8D8 /* KudzuKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KudzuKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5B6A4160FC9A30AD35355372 /* Kudzu.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kudzu.entitlements; sourceTree = "<group>"; };
+		5B96ADDAFB80CA5F34BC73D4 /* KudzuKeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuKeyboardView.swift; sourceTree = "<group>"; };
+		7664055E11143AB81F34595A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A002F53153E41496B8D55961 /* SnippetBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetBoard.swift; sourceTree = "<group>"; };
+		A38D96AE60235EDF01EA0799 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		A4C2E04D8329E213B7746DDB /* KeyboardApp+Kudzu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardApp+Kudzu.swift"; sourceTree = "<group>"; };
+		B05DBC24294D8BB3EBBC44CD /* KudzuActionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuActionHandler.swift; sourceTree = "<group>"; };
+		B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetLibraryStore.swift; sourceTree = "<group>"; };
+		C40B6696C63E48F79800A184 /* Kudzu.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Kudzu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8C2BBD8930B505DDD010A12 /* KudzuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuApp.swift; sourceTree = "<group>"; };
+		CB33DFF40E1D34A17FB1D139 /* SnippetEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetEditorView.swift; sourceTree = "<group>"; };
+		D8044E97A0B62B807350C97C /* SnippetLibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetLibraryModel.swift; sourceTree = "<group>"; };
+		E31087ED8B76A50244194FEB /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		E6B5368B40F60BC540435A9A /* KudzuBrand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuBrand.swift; sourceTree = "<group>"; };
+		EA22E1BDEC709B47E02C6B28 /* KudzuCloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuCloudSync.swift; sourceTree = "<group>"; };
+		FF6345584C854EE1E7CA1CD7 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		554C495E299871BDBC02F30D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4CE3283619271777F430EE76 /* KeyboardKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		35218003B6D3737A08F660A2 /* Kudzu */ = {
+			isa = PBXGroup;
+			children = (
+				7664055E11143AB81F34595A /* Assets.xcassets */,
+				5B6A4160FC9A30AD35355372 /* Kudzu.entitlements */,
+				C8C2BBD8930B505DDD010A12 /* KudzuApp.swift */,
+				35ACA521224224B6ABBC50D4 /* PaperMono.ttf */,
+				E31087ED8B76A50244194FEB /* RootTabView.swift */,
+				A38D96AE60235EDF01EA0799 /* SetupView.swift */,
+				CB33DFF40E1D34A17FB1D139 /* SnippetEditorView.swift */,
+				D8044E97A0B62B807350C97C /* SnippetLibraryModel.swift */,
+				16FAA44B973D4DB5F3D9ACB4 /* SnippetListView.swift */,
+				3CDC46A35C92C285A559D2CA /* Theme */,
+			);
+			path = Kudzu;
+			sourceTree = "<group>";
+		};
+		3CDC46A35C92C285A559D2CA /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				3CDC29401F43987C04C1519A /* KudzuTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		433AEEC969C0DDD736ACD630 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C40B6696C63E48F79800A184 /* Kudzu.app */,
+				5948DBF6A7B5DD0B80BBB8D8 /* KudzuKeyboard.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		558C3BD1A8DC6299E97F8138 = {
+			isa = PBXGroup;
+			children = (
+				F6B9692B20999A4F67CDE43F /* apps */,
+				35218003B6D3737A08F660A2 /* Kudzu */,
+				69AFD5E6150104FA5B22FEF4 /* KudzuKeyboard */,
+				D3A2E7FEB8BFF89F037509CA /* Shared */,
+				433AEEC969C0DDD736ACD630 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		69AFD5E6150104FA5B22FEF4 /* KudzuKeyboard */ = {
+			isa = PBXGroup;
+			children = (
+				A4C2E04D8329E213B7746DDB /* KeyboardApp+Kudzu.swift */,
+				FF6345584C854EE1E7CA1CD7 /* KeyboardViewController.swift */,
+				B05DBC24294D8BB3EBBC44CD /* KudzuActionHandler.swift */,
+				0654064B9B5720C5B6B25DEC /* KudzuKeyboard.entitlements */,
+				5B96ADDAFB80CA5F34BC73D4 /* KudzuKeyboardView.swift */,
+				A002F53153E41496B8D55961 /* SnippetBoard.swift */,
+			);
+			path = KudzuKeyboard;
+			sourceTree = "<group>";
+		};
+		825FA91E1404A8899C3BC822 /* app-icon */ = {
+			isa = PBXGroup;
+			children = (
+				23108513BDC345F97FACEC56 /* Kudzu.icon */,
+			);
+			path = "app-icon";
+			sourceTree = "<group>";
+		};
+		8DECB094D05F6F6A79CD3F92 /* design */ = {
+			isa = PBXGroup;
+			children = (
+				825FA91E1404A8899C3BC822 /* app-icon */,
+			);
+			path = design;
+			sourceTree = "<group>";
+		};
+		97903BE35769EAE5D1688313 /* desktop */ = {
+			isa = PBXGroup;
+			children = (
+				8DECB094D05F6F6A79CD3F92 /* design */,
+			);
+			path = desktop;
+			sourceTree = "<group>";
+		};
+		D3A2E7FEB8BFF89F037509CA /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				E6B5368B40F60BC540435A9A /* KudzuBrand.swift */,
+				EA22E1BDEC709B47E02C6B28 /* KudzuCloudSync.swift */,
+				B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		F6B9692B20999A4F67CDE43F /* apps */ = {
+			isa = PBXGroup;
+			children = (
+				97903BE35769EAE5D1688313 /* desktop */,
+			);
+			name = apps;
+			path = ..;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		93321E3D74F6D754AB471FFB /* Kudzu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 67C2428A06EBEFFED1C04609 /* Build configuration list for PBXNativeTarget "Kudzu" */;
+			buildPhases = (
+				616FF1EFE0262A68A7003243 /* Sources */,
+				3B6EC307AC85E7C6D4CF2A50 /* Sign App Groups */,
+				F14357CBFDBB03846A36B795 /* Resources */,
+				612CF630E0F20E3E9032CB35 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				703C2F5331CCE7D078116EBD /* PBXTargetDependency */,
+			);
+			name = Kudzu;
+			packageProductDependencies = (
+			);
+			productName = Kudzu;
+			productReference = C40B6696C63E48F79800A184 /* Kudzu.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C7CC798FE88DEC0CE0650216 /* KudzuKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 54C25D35DE864F1DD69240EF /* Build configuration list for PBXNativeTarget "KudzuKeyboard" */;
+			buildPhases = (
+				A0F42E7B1BFB83DBEA4DE1BE /* Sources */,
+				554C495E299871BDBC02F30D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KudzuKeyboard;
+			packageProductDependencies = (
+				74D2513B66BD543F5A658D02 /* KeyboardKit */,
+			);
+			productName = KudzuKeyboard;
+			productReference = 5948DBF6A7B5DD0B80BBB8D8 /* KudzuKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F89E70D8FBC2F7FBE6B40BE7 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					93321E3D74F6D754AB471FFB = {
+						DevelopmentTeam = V3HN8HXZYK;
+						ProvisioningStyle = Automatic;
+					};
+					C7CC798FE88DEC0CE0650216 = {
+						DevelopmentTeam = V3HN8HXZYK;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = BF8D6E2ED17402EAAB25FD7F /* Build configuration list for PBXProject "Kudzu" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 558C3BD1A8DC6299E97F8138;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				20A6D841C0F6CDC1F6DC844D /* XCRemoteSwiftPackageReference "KeyboardKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 433AEEC969C0DDD736ACD630 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				93321E3D74F6D754AB471FFB /* Kudzu */,
+				C7CC798FE88DEC0CE0650216 /* KudzuKeyboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F14357CBFDBB03846A36B795 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1A6B7F4DEB4EAC09BADE464 /* Assets.xcassets in Resources */,
+				E2769814233367BB69AFE3E4 /* Kudzu.icon in Resources */,
+				8E5EB1A166482E2B8457068F /* PaperMono.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3B6EC307AC85E7C6D4CF2A50 /* Sign App Groups */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Sign App Groups";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nAPP=\"$TARGET_BUILD_DIR/$WRAPPER_NAME\"\nKB=\"$APP/PlugIns/KudzuKeyboard.appex\"\nif [ -d \"$KB\" ]; then\n  codesign --force --sign - --entitlements \"$SRCROOT/KudzuKeyboard/KudzuKeyboard.entitlements\" \"$KB\"\nfi\ncodesign --force --sign - --entitlements \"$SRCROOT/Kudzu/Kudzu.entitlements\" \"$APP\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		616FF1EFE0262A68A7003243 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0DAD5817CE683F831360B130 /* KudzuApp.swift in Sources */,
+				95DF73D1296E188270B2D10C /* KudzuBrand.swift in Sources */,
+				40942BC696EABEE934747D75 /* KudzuCloudSync.swift in Sources */,
+				F06D1792771811C2243D3F36 /* KudzuTheme.swift in Sources */,
+				8E1B2F7D47173ABCC4F3D3D4 /* RootTabView.swift in Sources */,
+				8AF6F13FA5D236420B1D34DC /* SetupView.swift in Sources */,
+				73A98ED3DD75076AF2F5DE4B /* SnippetEditorView.swift in Sources */,
+				A15C89C2580FE786A60A30C7 /* SnippetLibraryModel.swift in Sources */,
+				7B2507DF45508560D279946A /* SnippetLibraryStore.swift in Sources */,
+				7D58249D82B40A40B631A21A /* SnippetListView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0F42E7B1BFB83DBEA4DE1BE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CB54E20BA4E6FE85E7190818 /* KeyboardApp+Kudzu.swift in Sources */,
+				A991A600FEB22CD642D82105 /* KeyboardViewController.swift in Sources */,
+				54F10DF4D254828AEE4ECBAE /* KudzuActionHandler.swift in Sources */,
+				828F7272844109311982959A /* KudzuBrand.swift in Sources */,
+				656323976D37B7D00548E235 /* KudzuKeyboardView.swift in Sources */,
+				380BA0A7B50F47E0D1DDDBA4 /* SnippetBoard.swift in Sources */,
+				EB4BDE3B9887084863ED2C41 /* SnippetLibraryStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		703C2F5331CCE7D078116EBD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C7CC798FE88DEC0CE0650216 /* KudzuKeyboard */;
+			targetProxy = 04FBBCC24CB3ECBC19E7F7E3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2466C49FD45C66D1F9417F13 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = KudzuKeyboard/KudzuKeyboard.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KudzuKeyboard/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kudzu;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = sh.saeed.kudzu.mobile.keyboard;
+				PRODUCT_NAME = KudzuKeyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9E17B27944715EFACA262CF7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Kudzu;
+				CODE_SIGN_ENTITLEMENTS = Kudzu/Kudzu.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Kudzu/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kudzu;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = sh.saeed.kudzu.mobile;
+				PRODUCT_NAME = Kudzu;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A2FF640F44E9CD1E2F116B9E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Kudzu;
+				CODE_SIGN_ENTITLEMENTS = Kudzu/Kudzu.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Kudzu/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kudzu;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = sh.saeed.kudzu.mobile;
+				PRODUCT_NAME = Kudzu;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AAAFFAC1BE24B167FD5A6A74 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = KudzuKeyboard/KudzuKeyboard.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KudzuKeyboard/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Kudzu;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = sh.saeed.kudzu.mobile.keyboard;
+				PRODUCT_NAME = KudzuKeyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B11968A16B9CA8A7757056E6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = V3HN8HXZYK;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CF6505D79E2841A6E0C0E1CF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = V3HN8HXZYK;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		54C25D35DE864F1DD69240EF /* Build configuration list for PBXNativeTarget "KudzuKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2466C49FD45C66D1F9417F13 /* Debug */,
+				AAAFFAC1BE24B167FD5A6A74 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		67C2428A06EBEFFED1C04609 /* Build configuration list for PBXNativeTarget "Kudzu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9E17B27944715EFACA262CF7 /* Debug */,
+				A2FF640F44E9CD1E2F116B9E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BF8D6E2ED17402EAAB25FD7F /* Build configuration list for PBXProject "Kudzu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF6505D79E2841A6E0C0E1CF /* Debug */,
+				B11968A16B9CA8A7757056E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		20A6D841C0F6CDC1F6DC844D /* XCRemoteSwiftPackageReference "KeyboardKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/KeyboardKit/KeyboardKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.9.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		74D2513B66BD543F5A658D02 /* KeyboardKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 20A6D841C0F6CDC1F6DC844D /* XCRemoteSwiftPackageReference "KeyboardKit" */;
+			productName = KeyboardKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F89E70D8FBC2F7FBE6B40BE7 /* Project object */;
+}
