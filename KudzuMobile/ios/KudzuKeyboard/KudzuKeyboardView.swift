@@ -45,8 +45,8 @@ struct KudzuKeyboardView: View {
                 .lineLimit(1)
             } else if pinnedSnippets.isEmpty {
               Text(statusTitle)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color.secondary)
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color(red: 0.196, green: 0.333, blue: 0.906)) // Kudzu iris
                 .lineLimit(1)
             } else {
               ScrollView(.horizontal, showsIndicators: false) {
@@ -56,11 +56,11 @@ struct KudzuKeyboardView: View {
                       onSelectSnippet(snippet)
                     } label: {
                       Text(chipTitle(for: snippet))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .lineLimit(1)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Color(UIColor.secondarySystemFill))
+                        .background(Color(red: 0.741, green: 0.784, blue: 0.682).opacity(0.45)) // sage
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)

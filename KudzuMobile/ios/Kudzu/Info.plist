@@ -3,6 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>UILaunchScreen</key>
-	<dict/>
+	<dict>
+		<key>UIColorName</key>
+		<string>Paper</string>
+	</dict>
+	<key>UIAppFonts</key>
+	<array>
+		<string>PaperMono.ttf</string>
+	</array>
 </dict>
 </plist>

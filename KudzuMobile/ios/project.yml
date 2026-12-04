@@ -2,14 +2,14 @@ name: Kudzu
 options:
   bundleIdPrefix: sh.saeed.kudzu
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "17.0"
   developmentLanguage: en
   xcodeVersion: "16.0"
   createIntermediateGroups: true
 settings:
   base:
     DEVELOPMENT_TEAM: V3HN8HXZYK
-    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     SWIFT_VERSION: "5.0"
     CURRENT_PROJECT_VERSION: 1
     MARKETING_VERSION: "1.0.0"
@@ -26,11 +26,13 @@ targets:
       - path: Kudzu
         excludes:
           - Info.plist
+          - PaperMono-OFL.txt
       - path: Shared
         excludes:
           - "**/*KeyboardOnly*"
     settings:
       base:
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         PRODUCT_BUNDLE_IDENTIFIER: sh.saeed.kudzu.mobile
         PRODUCT_NAME: Kudzu
         INFOPLIST_FILE: Kudzu/Info.plist
@@ -72,6 +74,7 @@ targets:
       - path: Shared/SnippetLibraryStore.swift
     settings:
       base:
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         PRODUCT_BUNDLE_IDENTIFIER: sh.saeed.kudzu.mobile.keyboard
         PRODUCT_NAME: KudzuKeyboard
         INFOPLIST_FILE: KudzuKeyboard/Info.plist

@@ -8,6 +8,7 @@ struct KudzuApp: App {
     WindowGroup {
       RootTabView()
         .environmentObject(library)
+        .tint(KudzuTheme.iris)
         .task {
           await library.bootstrap()
         }

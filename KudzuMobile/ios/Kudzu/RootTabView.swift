@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct RootTabView: View {
+  @Environment(\.colorScheme) private var colorScheme
+
   var body: some View {
     TabView {
       NavigationStack {
@@ -17,5 +19,8 @@ struct RootTabView: View {
         Label("Setup", systemImage: "keyboard")
       }
     }
+    .tint(KudzuTheme.iris)
+    .toolbarBackground(KudzuTheme.paper(for: colorScheme).opacity(0.92), for: .tabBar)
+    .toolbarBackground(.visible, for: .tabBar)
   }
 }

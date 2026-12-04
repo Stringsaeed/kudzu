@@ -3,6 +3,7 @@ import SwiftUI
 struct SnippetEditorView: View {
   @EnvironmentObject private var library: SnippetLibraryModel
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.colorScheme) private var colorScheme
 
   let snippetId: String?
 
@@ -17,52 +18,121 @@ struct SnippetEditorView: View {
   private var isNew: Bool { snippetId == nil }
 
   var body: some View {
-    Form {
-      Section("Name") {
-        TextField("Signature", text: $name)
-      }
+    ScrollView {
+      VStack(alignment: .leading, spacing: 16) {
+        fieldBlock(title: "Name", footnote: nil) {
+          TextField("Signature", text: $name)
+            .font(KudzuTheme.body(17))
+            .foregroundStyle(KudzuTheme.ink(for: colorScheme))
+        }
 
-      Section {
-        TextField(";sig, ;signature", text: $triggersText, axis: .vertical)
-          .lineLimit(2...4)
-      } header: {
-        Text("Triggers")
-      } footer: {
-        Text("Comma-separated, e.g. ;sig, ;signature")
-      }
+        fieldBlock(
+          title: "Triggers",
+          footnote: "Comma-separated, e.g. ;sig, ;signature"
+        ) {
+          TextField(";sig, ;signature", text: $triggersText, axis: .vertical)
+            .font(KudzuTheme.mono(16))
+            .foregroundStyle(KudzuTheme.ink(for: colorScheme))
+            .lineLimit(2...4)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+        }
 
-      Section("Expansion") {
-        TextField("Best regards,", text: $content, axis: .vertical)
-          .lineLimit(6...12)
-      }
+        fieldBlock(title: "Expansion", footnote: nil) {
+          TextField("Best regards,", text: $content, axis: .vertical)
+            .font(KudzuTheme.body(17))
+            .foregroundStyle(KudzuTheme.ink(for: colorScheme))
+            .lineLimit(6...12)
+        }
 
-      Section {
-        Toggle("Enabled", isOn: $isEnabled)
-        Toggle("On keyboard header", isOn: $pinToToolbar)
-      } footer: {
+        VStack(spacing: 0) {
+          toggleRow("Enabled", isOn: $isEnabled)
+          Divider().overlay(KudzuTheme.line(for: colorScheme))
+          toggleRow("On keyboard header", isOn: $pinToToolbar)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .background(KudzuCardBackground())
+
         Text("Pinned snippets appear as one-tap expansion chips above the keys.")
-      }
+          .font(KudzuTheme.body(13))
+          .foregroundStyle(KudzuTheme.muted(for: colorScheme))
+          .padding(.horizontal, 4)
 
-      if let error {
-        Section {
-          Text(error).foregroundStyle(.red)
+        if let error {
+          Text(error)
+            .font(KudzuTheme.body(14, weight: .medium))
+            .foregroundStyle(KudzuTheme.danger)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+              RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(KudzuTheme.danger.opacity(0.12))
+            )
         }
-      }
 
-      Section {
-        Button("Save snippet") {
-          save()
-        }
+        Button("Save snippet") { save() }
+          .buttonStyle(KudzuPrimaryButtonStyle())
+
         if !isNew {
           Button("Delete", role: .destructive) {
             deleteSnippet()
           }
+          .font(KudzuTheme.body(16, weight: .semibold))
+          .foregroundStyle(KudzuTheme.danger)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 12)
         }
       }
+      .padding(20)
     }
+    .kudzuScreenChrome()
     .navigationTitle(isNew ? "New snippet" : "Edit snippet")
     .navigationBarTitleDisplayMode(.inline)
     .onAppear(perform: load)
+  }
+
+  private func fieldBlock(
+    title: String,
+    footnote: String?,
+    @ViewBuilder content: () -> some View
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(title)
+        .font(KudzuTheme.body(13, weight: .semibold))
+        .foregroundStyle(KudzuTheme.muted(for: colorScheme))
+        .textCase(.uppercase)
+        .tracking(0.6)
+
+      content()
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(KudzuTheme.paper(for: colorScheme).opacity(colorScheme == .dark ? 0.4 : 0.72))
+            .overlay(
+              RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(KudzuTheme.line(for: colorScheme), lineWidth: 1)
+            )
+            .shadow(color: KudzuTheme.ink.opacity(0.04), radius: 2, y: 1)
+        )
+
+      if let footnote {
+        Text(footnote)
+          .font(KudzuTheme.body(13))
+          .foregroundStyle(KudzuTheme.muted(for: colorScheme))
+      }
+    }
+  }
+
+  private func toggleRow(_ title: String, isOn: Binding<Bool>) -> some View {
+    Toggle(isOn: isOn) {
+      Text(title)
+        .font(KudzuTheme.body(16, weight: .medium))
+        .foregroundStyle(KudzuTheme.ink(for: colorScheme))
+    }
+    .tint(KudzuTheme.iris)
+    .padding(.vertical, 10)
   }
 
   private func load() {
