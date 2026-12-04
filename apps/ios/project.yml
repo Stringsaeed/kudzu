@@ -30,6 +30,8 @@ targets:
       - path: Shared
         excludes:
           - "**/*KeyboardOnly*"
+      # Shared desktop Icon Composer document (apps/desktop/design/app-icon/Kudzu.icon)
+      - path: ../desktop/design/app-icon/Kudzu.icon
     settings:
       base:
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
@@ -44,6 +46,8 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        # Use the Icon Composer document instead of Assets.xcassets/AppIcon.appiconset
+        ASSETCATALOG_COMPILER_APPICON_NAME: Kudzu
         LD_RUNPATH_SEARCH_PATHS:
           - "$(inherited)"
           - "@executable_path/Frameworks"

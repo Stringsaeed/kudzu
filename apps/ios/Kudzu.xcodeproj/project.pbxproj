@@ -24,6 +24,7 @@
 		B46F17433F7464E163C5CC7E /* KudzuKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5948DBF6A7B5DD0B80BBB8D8 /* KudzuKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C1A6B7F4DEB4EAC09BADE464 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7664055E11143AB81F34595A /* Assets.xcassets */; };
 		CB54E20BA4E6FE85E7190818 /* KeyboardApp+Kudzu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C2E04D8329E213B7746DDB /* KeyboardApp+Kudzu.swift */; };
+		E2769814233367BB69AFE3E4 /* Kudzu.icon in Resources */ = {isa = PBXBuildFile; fileRef = 23108513BDC345F97FACEC56 /* Kudzu.icon */; };
 		EB4BDE3B9887084863ED2C41 /* SnippetLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */; };
 		F06D1792771811C2243D3F36 /* KudzuTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDC29401F43987C04C1519A /* KudzuTheme.swift */; };
 /* End PBXBuildFile section */
@@ -55,6 +56,7 @@
 /* Begin PBXFileReference section */
 		0654064B9B5720C5B6B25DEC /* KudzuKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KudzuKeyboard.entitlements; sourceTree = "<group>"; };
 		16FAA44B973D4DB5F3D9ACB4 /* SnippetListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetListView.swift; sourceTree = "<group>"; };
+		23108513BDC345F97FACEC56 /* Kudzu.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Kudzu.icon; sourceTree = "<group>"; };
 		35ACA521224224B6ABBC50D4 /* PaperMono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = PaperMono.ttf; sourceTree = "<group>"; };
 		3CDC29401F43987C04C1519A /* KudzuTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuTheme.swift; sourceTree = "<group>"; };
 		5948DBF6A7B5DD0B80BBB8D8 /* KudzuKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KudzuKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -124,6 +126,7 @@
 		558C3BD1A8DC6299E97F8138 = {
 			isa = PBXGroup;
 			children = (
+				F6B9692B20999A4F67CDE43F /* apps */,
 				35218003B6D3737A08F660A2 /* Kudzu */,
 				69AFD5E6150104FA5B22FEF4 /* KudzuKeyboard */,
 				D3A2E7FEB8BFF89F037509CA /* Shared */,
@@ -144,6 +147,30 @@
 			path = KudzuKeyboard;
 			sourceTree = "<group>";
 		};
+		825FA91E1404A8899C3BC822 /* app-icon */ = {
+			isa = PBXGroup;
+			children = (
+				23108513BDC345F97FACEC56 /* Kudzu.icon */,
+			);
+			path = "app-icon";
+			sourceTree = "<group>";
+		};
+		8DECB094D05F6F6A79CD3F92 /* design */ = {
+			isa = PBXGroup;
+			children = (
+				825FA91E1404A8899C3BC822 /* app-icon */,
+			);
+			path = design;
+			sourceTree = "<group>";
+		};
+		97903BE35769EAE5D1688313 /* desktop */ = {
+			isa = PBXGroup;
+			children = (
+				8DECB094D05F6F6A79CD3F92 /* design */,
+			);
+			path = desktop;
+			sourceTree = "<group>";
+		};
 		D3A2E7FEB8BFF89F037509CA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -151,6 +178,15 @@
 				B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */,
 			);
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		F6B9692B20999A4F67CDE43F /* apps */ = {
+			isa = PBXGroup;
+			children = (
+				97903BE35769EAE5D1688313 /* desktop */,
+			);
+			name = apps;
+			path = ..;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -244,6 +280,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C1A6B7F4DEB4EAC09BADE464 /* Assets.xcassets in Resources */,
+				E2769814233367BB69AFE3E4 /* Kudzu.icon in Resources */,
 				8E5EB1A166482E2B8457068F /* PaperMono.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -339,7 +376,7 @@
 		9E17B27944715EFACA262CF7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Kudzu;
 				CODE_SIGN_ENTITLEMENTS = Kudzu/Kudzu.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
@@ -366,7 +403,7 @@
 		A2FF640F44E9CD1E2F116B9E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Kudzu;
 				CODE_SIGN_ENTITLEMENTS = Kudzu/Kudzu.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
