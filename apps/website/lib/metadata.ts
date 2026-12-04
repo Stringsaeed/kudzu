@@ -4,7 +4,7 @@ import { site } from "./site";
 /**
  * Metadata for an inner page. Next.js merges `openGraph` and `twitter` shallowly from the root
  * layout, so without these every shared link would carry the homepage's title and URL.
- * `absolute` skips the "— Kudzu" suffix for titles that already name the product.
+ * `absolute` skips the ": Kudzu" suffix for titles that already name the product.
  */
 export function pageMetadata({
   title,
@@ -17,7 +17,7 @@ export function pageMetadata({
   path: string;
   absolute?: boolean;
 }): Metadata {
-  const fullTitle = absolute ? title : `${title} — ${site.name}`;
+  const fullTitle = absolute ? title : `${title}: ${site.name}`;
   return {
     title: absolute ? { absolute: title } : title,
     description,

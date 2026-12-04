@@ -7,7 +7,7 @@ export const snippets = [
     trigger: ";hello",
     icon: "message",
     description: "A good first impression, on repeat.",
-    text: "Hey there!\n\nSo lovely to hear from you. Thanks for reaching out — I’m excited to see what we can make together.\n\nLet’s get into it.",
+    text: "Hey there!\n\nSo lovely to hear from you. Thanks for reaching out. I’m excited to see what we can make together.\n\nLet’s get into it.",
   },
   {
     id: "signature",

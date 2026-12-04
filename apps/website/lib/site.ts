@@ -1,7 +1,7 @@
 export const site = {
   name: "Kudzu",
   url: "https://kudzu.site",
-  title: "Kudzu — Free Text Expander & Clipboard Manager for Mac",
+  title: "Kudzu: Free Text Expander & Clipboard Manager for Mac",
   description:
     "Your best words, a few keystrokes away. Kudzu is a free, open-source text expander and clipboard manager for Mac. No account. No subscription.",
   github: "https://github.com/Stringsaeed/kudzu",
