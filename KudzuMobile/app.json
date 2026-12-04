@@ -1,0 +1,7 @@
+{
+  "name": "KudzuMobile",
+  "modules": [
+    "Modules/*",
+    "node_modules/nitro-ui-glass"
+  ]
+}

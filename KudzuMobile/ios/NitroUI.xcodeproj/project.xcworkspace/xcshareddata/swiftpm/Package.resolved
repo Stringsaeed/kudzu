@@ -1,0 +1,24 @@
+{
+  "originHash" : "1f304efe6b40b5b17adc3ca910dc0ca8d7ab8647c4626052c5ff02e60c0cee17",
+  "pins" : [
+    {
+      "identity" : "keyboardkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/KeyboardKit/KeyboardKit.git",
+      "state" : {
+        "revision" : "a7e33ac2e6f47e16288ce09ec8d765cd329f918c",
+        "version" : "9.9.0"
+      }
+    },
+    {
+      "identity" : "simdutf-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/margelo/simdutf-swift.git",
+      "state" : {
+        "revision" : "61f496fcdd7f53f713474affae2a13503f318833",
+        "version" : "1.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}
