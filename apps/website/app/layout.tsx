@@ -25,7 +25,7 @@ const paperMono = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: "%s: Kudzu" },
+  title: { default: site.title, template: "%s | Kudzu" },
   description: site.description,
   alternates: { canonical: "/" },
   icons: { icon: "/assets/kudzu-icon.png", apple: "/assets/kudzu-icon.png" },
