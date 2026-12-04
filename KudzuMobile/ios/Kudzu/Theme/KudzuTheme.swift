@@ -11,7 +11,11 @@ enum KudzuTheme {
   static let citrus = Color(red: 0.851, green: 0.878, blue: 0.749) // #d9e0bf
   static let leaf = Color(red: 0.443, green: 0.627, blue: 0.455) // #71a074
   static let iris = Color(red: 0.196, green: 0.333, blue: 0.906) // #3255e7
+  /// Softer selected chrome (tab bar) — lighter than full iris / ink.
+  static let irisMuted = Color(red: 0.416, green: 0.510, blue: 0.890) // #6a82e3
   static let irisSoft = Color(red: 0.906, green: 0.910, blue: 0.988) // #e7e8fc
+  /// Quiet unselected tab labels/icons.
+  static let tabInactive = Color(red: 0.620, green: 0.643, blue: 0.592) // #9ea497
   static let warning = Color(red: 0.780, green: 0.510, blue: 0.180)
   static let danger = Color(red: 0.720, green: 0.220, blue: 0.200)
 
