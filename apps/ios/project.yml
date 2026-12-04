@@ -76,6 +76,7 @@ targets:
           - Info.plist
           - SnippetLibraryStore.swift
       - path: Shared/SnippetLibraryStore.swift
+      - path: Shared/KudzuBrand.swift
     settings:
       base:
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"

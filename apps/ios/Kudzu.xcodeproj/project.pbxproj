@@ -16,9 +16,11 @@
 		73A98ED3DD75076AF2F5DE4B /* SnippetEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB33DFF40E1D34A17FB1D139 /* SnippetEditorView.swift */; };
 		7B2507DF45508560D279946A /* SnippetLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */; };
 		7D58249D82B40A40B631A21A /* SnippetListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16FAA44B973D4DB5F3D9ACB4 /* SnippetListView.swift */; };
+		828F7272844109311982959A /* KudzuBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6B5368B40F60BC540435A9A /* KudzuBrand.swift */; };
 		8AF6F13FA5D236420B1D34DC /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38D96AE60235EDF01EA0799 /* SetupView.swift */; };
 		8E1B2F7D47173ABCC4F3D3D4 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31087ED8B76A50244194FEB /* RootTabView.swift */; };
 		8E5EB1A166482E2B8457068F /* PaperMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 35ACA521224224B6ABBC50D4 /* PaperMono.ttf */; };
+		95DF73D1296E188270B2D10C /* KudzuBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6B5368B40F60BC540435A9A /* KudzuBrand.swift */; };
 		A15C89C2580FE786A60A30C7 /* SnippetLibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8044E97A0B62B807350C97C /* SnippetLibraryModel.swift */; };
 		A991A600FEB22CD642D82105 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6345584C854EE1E7CA1CD7 /* KeyboardViewController.swift */; };
 		B46F17433F7464E163C5CC7E /* KudzuKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5948DBF6A7B5DD0B80BBB8D8 /* KudzuKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -73,6 +75,7 @@
 		CB33DFF40E1D34A17FB1D139 /* SnippetEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetEditorView.swift; sourceTree = "<group>"; };
 		D8044E97A0B62B807350C97C /* SnippetLibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetLibraryModel.swift; sourceTree = "<group>"; };
 		E31087ED8B76A50244194FEB /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		E6B5368B40F60BC540435A9A /* KudzuBrand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuBrand.swift; sourceTree = "<group>"; };
 		EA22E1BDEC709B47E02C6B28 /* KudzuCloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuCloudSync.swift; sourceTree = "<group>"; };
 		FF6345584C854EE1E7CA1CD7 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -174,6 +177,7 @@
 		D3A2E7FEB8BFF89F037509CA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				E6B5368B40F60BC540435A9A /* KudzuBrand.swift */,
 				EA22E1BDEC709B47E02C6B28 /* KudzuCloudSync.swift */,
 				B21ED0C910687556E9DEAD34 /* SnippetLibraryStore.swift */,
 			);
@@ -315,6 +319,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0DAD5817CE683F831360B130 /* KudzuApp.swift in Sources */,
+				95DF73D1296E188270B2D10C /* KudzuBrand.swift in Sources */,
 				40942BC696EABEE934747D75 /* KudzuCloudSync.swift in Sources */,
 				F06D1792771811C2243D3F36 /* KudzuTheme.swift in Sources */,
 				8E1B2F7D47173ABCC4F3D3D4 /* RootTabView.swift in Sources */,
@@ -333,6 +338,7 @@
 				CB54E20BA4E6FE85E7190818 /* KeyboardApp+Kudzu.swift in Sources */,
 				A991A600FEB22CD642D82105 /* KeyboardViewController.swift in Sources */,
 				54F10DF4D254828AEE4ECBAE /* KudzuActionHandler.swift in Sources */,
+				828F7272844109311982959A /* KudzuBrand.swift in Sources */,
 				656323976D37B7D00548E235 /* KudzuKeyboardView.swift in Sources */,
 				380BA0A7B50F47E0D1DDDBA4 /* SnippetBoard.swift in Sources */,
 				EB4BDE3B9887084863ED2C41 /* SnippetLibraryStore.swift in Sources */,

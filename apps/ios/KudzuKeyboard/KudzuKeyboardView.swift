@@ -8,18 +8,11 @@ struct KudzuKeyboardView: View {
   let onSelectSnippet: (SnippetLibraryStore.Snippet) -> Void
 
   @EnvironmentObject private var keyboardContext: KeyboardContext
+  @Environment(\.colorScheme) private var colorScheme
   @State private var showSnippets = false
-  @State private var searchQuery = ""
 
   private var enabledSnippets: [SnippetLibraryStore.Snippet] {
-    let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    let base = board.snippets.filter(\.isEnabled)
-    guard !query.isEmpty else { return base }
-    return base.filter { snippet in
-      if snippet.name.lowercased().contains(query) { return true }
-      if snippet.content.lowercased().contains(query) { return true }
-      return snippet.triggers.contains { $0.lowercased().contains(query) }
-    }
+    board.snippets.filter(\.isEnabled)
   }
 
   private var pinnedSnippets: [SnippetLibraryStore.Snippet] {
@@ -40,13 +33,13 @@ struct KudzuKeyboardView: View {
           HStack(spacing: 8) {
             if board.usingFallback || !keyboardContext.hasFullAccess {
               Text("Full Access needed")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color.orange)
+                .font(KudzuBrand.body(12, weight: .semibold))
+                .foregroundStyle(KudzuBrand.warning)
                 .lineLimit(1)
             } else if pinnedSnippets.isEmpty {
               Text(statusTitle)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color(red: 0.196, green: 0.333, blue: 0.906)) // Kudzu iris
+                .font(KudzuBrand.body(12, weight: .semibold))
+                .foregroundStyle(KudzuBrand.irisMuted)
                 .lineLimit(1)
             } else {
               ScrollView(.horizontal, showsIndicators: false) {
@@ -56,12 +49,13 @@ struct KudzuKeyboardView: View {
                       onSelectSnippet(snippet)
                     } label: {
                       Text(chipTitle(for: snippet))
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(KudzuBrand.body(13, weight: .semibold))
+                        .foregroundStyle(KudzuBrand.ink)
                         .lineLimit(1)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Color(red: 0.741, green: 0.784, blue: 0.682).opacity(0.45)) // sage
-                        .clipShape(Capsule())
+                        .background(KudzuBrand.sage.opacity(0.5))
+                        .clipShape(Capsule(style: .continuous))
                     }
                     .buttonStyle(.plain)
                   }
@@ -74,7 +68,8 @@ struct KudzuKeyboardView: View {
             Button(showSnippets ? "Keyboard" : "Snippets") {
               showSnippets.toggle()
             }
-            .font(.system(size: 13, weight: .semibold))
+            .font(KudzuBrand.body(13, weight: .semibold))
+            .foregroundStyle(KudzuBrand.iris)
           }
           .padding(.horizontal, 10)
         }
@@ -128,7 +123,7 @@ struct KudzuKeyboardView: View {
   }
 
   private var statusTitle: String {
-    "Kudzu · \(board.snippets.filter(\.isEnabled).count)"
+    "Kudzu · \(enabledSnippets.count)"
   }
 
   private func chipTitle(for snippet: SnippetLibraryStore.Snippet) -> String {
@@ -139,62 +134,105 @@ struct KudzuKeyboardView: View {
 
   private var snippetsPanel: some View {
     VStack(spacing: 0) {
-      HStack {
+      HStack(alignment: .center) {
         Text("Snippets")
-          .font(.system(size: 15, weight: .semibold))
+          .font(KudzuBrand.body(16, weight: .semibold))
+          .foregroundStyle(KudzuBrand.ink(for: colorScheme))
         Spacer()
         Button("Done") { showSnippets = false }
-          .font(.system(size: 14, weight: .semibold))
+          .font(KudzuBrand.body(14, weight: .semibold))
+          .foregroundStyle(KudzuBrand.iris)
       }
-      .padding(.horizontal, 12)
-      .padding(.vertical, 8)
+      .padding(.horizontal, 14)
+      .padding(.top, 12)
+      .padding(.bottom, 10)
 
-      TextField("Search snippets", text: $searchQuery)
-        .textFieldStyle(.roundedBorder)
-        .padding(.horizontal, 12)
-        .padding(.bottom, 8)
-
-      List {
-        if enabledSnippets.isEmpty {
-          Text("No snippets yet")
-            .foregroundStyle(.secondary)
-        } else {
-          ForEach(enabledSnippets, id: \.id) { snippet in
-            Button {
-              onSelectSnippet(snippet)
-              showSnippets = false
-            } label: {
-              VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                  Text(snippet.name.isEmpty ? (snippet.triggers.first ?? "Snippet") : snippet.name)
-                    .foregroundStyle(.primary)
-                  if snippet.pinToToolbar {
-                    Text("Header")
-                      .font(.caption2.weight(.semibold))
-                      .foregroundStyle(.secondary)
-                      .padding(.horizontal, 6)
-                      .padding(.vertical, 2)
-                      .background(Color(UIColor.tertiarySystemFill))
-                      .clipShape(Capsule())
-                  }
-                }
-                Text(secondaryLine(for: snippet))
-                  .font(.caption)
-                  .foregroundStyle(.secondary)
-                  .lineLimit(1)
+      if enabledSnippets.isEmpty {
+        Text("No snippets yet — add some in the Kudzu app.")
+          .font(KudzuBrand.body(14))
+          .foregroundStyle(KudzuBrand.muted(for: colorScheme))
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.horizontal, 14)
+          .padding(.bottom, 16)
+      } else {
+        ScrollView {
+          LazyVStack(spacing: 8) {
+            ForEach(enabledSnippets, id: \.id) { snippet in
+              Button {
+                onSelectSnippet(snippet)
+                showSnippets = false
+              } label: {
+                snippetCard(snippet)
               }
+              .buttonStyle(.plain)
             }
           }
+          .padding(.horizontal, 12)
+          .padding(.bottom, 14)
         }
       }
-      .listStyle(.plain)
     }
-    .background(Color(UIColor.systemBackground))
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .background {
+      ZStack {
+        KudzuBrand.paper(for: colorScheme)
+        RadialGradient(
+          colors: [
+            KudzuBrand.sage(for: colorScheme).opacity(colorScheme == .dark ? 0.45 : 0.55),
+            KudzuBrand.citrus.opacity(colorScheme == .dark ? 0.08 : 0.22),
+            .clear,
+          ],
+          center: .topLeading,
+          startRadius: 8,
+          endRadius: 220
+        )
+      }
+      .ignoresSafeArea()
+    }
   }
 
-  private func secondaryLine(for snippet: SnippetLibraryStore.Snippet) -> String {
-    let trigger = snippet.triggers.joined(separator: ", ")
-    let preview = snippet.content.replacingOccurrences(of: "\n", with: " ")
-    return trigger.isEmpty ? preview : "\(trigger) · \(preview)"
+  private func snippetCard(_ snippet: SnippetLibraryStore.Snippet) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        Text(snippet.name.isEmpty ? (snippet.triggers.first ?? "Snippet") : snippet.name)
+          .font(KudzuBrand.body(15, weight: .semibold))
+          .foregroundStyle(KudzuBrand.ink(for: colorScheme))
+          .lineLimit(1)
+        Spacer(minLength: 4)
+        if snippet.pinToToolbar {
+          Text("Header")
+            .font(KudzuBrand.body(10, weight: .semibold))
+            .foregroundStyle(KudzuBrand.ink)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(KudzuBrand.sage.opacity(0.45))
+            .clipShape(Capsule(style: .continuous))
+        }
+      }
+
+      if !snippet.triggers.isEmpty {
+        Text(snippet.triggers.joined(separator: ", "))
+          .font(KudzuBrand.mono(12, weight: .medium))
+          .foregroundStyle(KudzuBrand.iris.opacity(0.95))
+          .lineLimit(1)
+      }
+
+      Text(snippet.content.replacingOccurrences(of: "\n", with: " "))
+        .font(KudzuBrand.body(13))
+        .foregroundStyle(KudzuBrand.muted(for: colorScheme))
+        .lineLimit(2)
+    }
+    .padding(.horizontal, 12)
+    .padding(.vertical, 10)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(
+      RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .fill(KudzuBrand.paper(for: colorScheme).opacity(colorScheme == .dark ? 0.5 : 0.9))
+        .overlay(
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .strokeBorder(KudzuBrand.line(for: colorScheme).opacity(0.9), lineWidth: 1)
+        )
+        .shadow(color: KudzuBrand.ink.opacity(0.06), radius: 6, y: 2)
+    )
   }
 }

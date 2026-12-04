@@ -70,7 +70,7 @@ struct SnippetListView: View {
         .foregroundColor(KudzuTheme.iris))
         .font(KudzuTheme.display(28, weight: .medium))
 
-      Text("Shared with the Kudzu keyboard. Type a trigger, tap a header chip, or search in Snippets mode.")
+      Text("Shared with the Kudzu keyboard. Type a trigger, tap a header chip, or open Snippets to insert.")
         .font(KudzuTheme.body(15))
         .foregroundStyle(KudzuTheme.muted(for: colorScheme))
         .fixedSize(horizontal: false, vertical: true)
