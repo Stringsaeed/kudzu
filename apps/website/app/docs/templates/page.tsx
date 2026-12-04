@@ -9,7 +9,7 @@ const description =
   "Add dates, clipboard contents, fill-in fields, dropdowns, key presses, and nested snippets to your Kudzu shortcuts.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Template syntax: dates, forms, and variables",
+  title: "Template syntax for dates, forms, and variables",
   description,
   path: "/docs/templates",
 });

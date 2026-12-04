@@ -26,6 +26,10 @@ const moreFeatures = [
     body: "Press ⌃⌥Space in any app. Search names, triggers, and content, then insert.",
   },
   {
+    title: "Clipboard history",
+    body: "Press ⌃⌥V in any app. Search what you copied, then paste it where you are.",
+  },
+  {
     title: "Per-app rules",
     body: "Allow or block snippets by app, and choose how each one inserts its text.",
   },
@@ -158,7 +162,7 @@ export default async function Home() {
               </div>
               <p>Hey there!</p>
               <p>
-                So lovely to hear from you. Thanks for reaching out — I’m excited to see what we can
+                So lovely to hear from you. Thanks for reaching out. I’m excited to see what we can
                 make together.
               </p>
               <p>
@@ -190,8 +194,8 @@ export default async function Home() {
             </h2>
             <p>
               Your clipboard has a memory now. Find that link, color, image, or perfect turn of
-              phrase. Search what you’ve copied, pin the keepers, and paste right where you left
-              off.
+              phrase. Press ⌃⌥V in any app, search what you’ve copied, pin the keepers, and paste
+              right where you left off.
             </p>
             <div className="shortcut-explainer">
               <kbd>⌃</kbd>
