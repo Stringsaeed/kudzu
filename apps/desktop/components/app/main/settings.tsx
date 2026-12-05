@@ -39,6 +39,7 @@ import { SelectionPill } from "../selection-pill"
 import { Shortcut } from "../shortcut"
 import { Activity } from "./activity"
 import { IMPORT_HINTS, runExport, runImport } from "./data-actions"
+import { SuggestionSettings } from "./suggestions"
 
 export const SETTINGS_SECTIONS: { id: SettingsSection; label: string }[] = [
   { id: "general", label: "General" },
@@ -298,6 +299,7 @@ function Expansion() {
           />
         </Row>
       </Group>
+      <SuggestionSettings />
       <Group title="Good to know">
         <div className="flex flex-col gap-2 py-3 text-xs leading-relaxed text-muted-foreground">
           <p>

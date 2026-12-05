@@ -9,6 +9,7 @@ import { formattedHtml } from "./formatting"
 import { renderLocal } from "./render-local"
 import { mockBackend } from "./mock"
 import type {
+  AcceptedSuggestion,
   ActivityEntry,
   AgentSetup,
   AppInfo,
@@ -26,6 +27,7 @@ import type {
   RenderResult,
   Settings,
   Snippet,
+  SuggestionState,
   SyncStatus,
   TriggerConflict,
   UpdateState,
@@ -70,6 +72,8 @@ export const Events = {
   clipboardShow: "kudzu://clipboard-show",
   /** One new `ActivityEntry`. */
   activity: "kudzu://activity",
+  /** The local suggestion list changed. */
+  suggestions: "kudzu://suggestions",
 } as const
 
 export const api = {
@@ -111,6 +115,13 @@ export const api = {
   /** Recent expansion attempts, newest first. Memory only; cleared when Kudzu quits. */
   activityList: () => call<ActivityEntry[]>("activity_list"),
   activityClear: () => call<void>("activity_clear"),
+
+  /** Repeated phrases. Empty unless this build includes snippet suggestions. */
+  suggestionState: () => call<SuggestionState>("suggestion_state"),
+  suggestionDismiss: (id: string) => call<SuggestionState>("suggestion_dismiss", { id }),
+  suggestionNever: (id: string) => call<SuggestionState>("suggestion_never", { id }),
+  suggestionAccept: (id: string) => call<AcceptedSuggestion>("suggestion_accept", { id }),
+  suggestionWipe: () => call<SuggestionState>("suggestion_wipe"),
 
   // Templates
   renderPreview: (content: string, snippetId: string | null, formValues: Record<string, string>, formatting?: Formatting, selection?: string | null) =>

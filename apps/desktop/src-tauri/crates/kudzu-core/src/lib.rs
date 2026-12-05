@@ -7,6 +7,7 @@
 //! - [`interchange`]: Kudzu JSON, Espanso import/export, backups, dedupe.
 //! - [`clipboard`]: clipboard history model: classification, timings, retention, blobs.
 //! - [`secrets`]: password, key and token detection, so secrets are withheld from AI agents.
+//! - [`suggestions`]: on-device repeated-phrase detection for optional snippet suggestions.
 //! - [`agent`]: the MCP server that lets AI agents read and write snippets.
 
 pub mod activity;
@@ -16,6 +17,7 @@ pub mod formatting;
 pub mod interchange;
 pub mod matching;
 pub mod secrets;
+pub mod suggestions;
 pub mod sync;
 pub mod template;
 pub mod types;

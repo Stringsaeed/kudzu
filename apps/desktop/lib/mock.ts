@@ -2,7 +2,7 @@
 
 import { seedActivity } from "./mock-activity"
 import { renderLocal } from "./render-local"
-import type { ActivityEntry, AppInfo, AppState, ClipEntry, ClipKind, EngineStatus, Formatting, Group, Library, Settings, Snippet } from "./types"
+import type { ActivityEntry, AppInfo, AppState, ClipEntry, ClipKind, EngineStatus, Formatting, Group, Library, PhraseSuggestion, Settings, Snippet, SuggestionState } from "./types"
 
 type Handler = (payload: unknown) => void
 
@@ -93,6 +93,7 @@ const defaultSettings: Settings = {
   agentAccess: false,
   agentWrite: true,
   agentClipboard: true,
+  snippetSuggestions: false,
 }
 
 // MARK: Clipboard history seed
@@ -251,17 +252,37 @@ class MockBackend {
   private clips: ClipEntry[] = []
   private skillInstalled = false
   private activity: ActivityEntry[] = []
+  private suggestionsAvailable = false
+  private suggestionPhrases: PhraseSuggestion[] = []
+  private suggestionCounts = 0
+  private suggestionSuppressed = 0
 
   constructor() {
     const stored = typeof localStorage !== "undefined" ? localStorage.getItem("kudzu-mock") : null
     const library = stored ? (JSON.parse(stored) as Library) : seed()
     const settings = { ...defaultSettings, ...JSON.parse((typeof localStorage !== "undefined" && localStorage.getItem("kudzu-mock-settings")) || "{}") }
-    if (typeof location !== "undefined" && location.search.includes("light")) settings.theme = "light"
+    const params = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams()
+    if (params.has("light")) settings.theme = "light"
+    // Browser preview only. `?suggestions` reveals the setting; `?suggestions=ready` also shows a sample.
+    this.suggestionsAvailable = params.has("suggestions")
+    if (params.get("suggestions") === "ready") {
+      settings.snippetSuggestions = true
+      this.suggestionPhrases = [
+        {
+          id: "suggestion-preview",
+          text: "please find the attached invoice",
+          count: 4,
+          trigger: ";pfai",
+        },
+      ]
+      this.suggestionCounts = 6
+    }
     this.state = {
       library,
       settings,
       status: this.status(settings.paused),
       platform: "web",
+      suggestionsAvailable: this.suggestionsAvailable,
     }
     if (location.pathname.startsWith("/permissions")) this.previewPermission("missing")
     window.addEventListener("kudzu:preview-permission", (event) => {
@@ -340,6 +361,19 @@ class MockBackend {
     if (!this.listeners.has(event)) this.listeners.set(event, new Set())
     this.listeners.get(event)!.add(handler)
     return () => void this.listeners.get(event)?.delete(handler)
+  }
+
+  private suggestionView(): SuggestionState {
+    return {
+      enabled: this.suggestionsAvailable && this.state.settings.snippetSuggestions,
+      phrases: this.suggestionPhrases.map((phrase) => ({ ...phrase })),
+      countEntries: this.suggestionCounts,
+      suppressed: this.suggestionSuppressed,
+    }
+  }
+
+  private emitSuggestions() {
+    this.emit("kudzu://suggestions", this.suggestionView())
   }
 
   private emit(event: string, payload: unknown) {
@@ -448,6 +482,38 @@ class MockBackend {
       }
       case "find_conflicts":
         return r([])
+      case "suggestion_state":
+        return r(this.suggestionView())
+      case "suggestion_dismiss": {
+        this.suggestionPhrases = this.suggestionPhrases.filter((phrase) => phrase.id !== a.id)
+        this.emitSuggestions()
+        return r(this.suggestionView())
+      }
+      case "suggestion_never": {
+        const had = this.suggestionPhrases.some((phrase) => phrase.id === a.id)
+        this.suggestionPhrases = this.suggestionPhrases.filter((phrase) => phrase.id !== a.id)
+        if (had) {
+          this.suggestionSuppressed += 1
+          this.suggestionCounts = Math.max(0, this.suggestionCounts - 1)
+        }
+        this.emitSuggestions()
+        return r(this.suggestionView())
+      }
+      case "suggestion_accept": {
+        const phrase = this.suggestionPhrases.find((item) => item.id === a.id)
+        if (!phrase) throw new Error("That suggestion is no longer available.")
+        this.suggestionPhrases = this.suggestionPhrases.filter((item) => item.id !== phrase.id)
+        this.suggestionSuppressed += 1
+        this.suggestionCounts = Math.max(0, this.suggestionCounts - 1)
+        this.emitSuggestions()
+        return r({ text: phrase.text, trigger: phrase.trigger, state: this.suggestionView() })
+      }
+      case "suggestion_wipe":
+        this.suggestionPhrases = []
+        this.suggestionCounts = 0
+        this.suggestionSuppressed = 0
+        this.emitSuggestions()
+        return r(this.suggestionView())
       case "update_settings":
       case "set_palette_hotkey": {
         const patch = cmd === "update_settings" ? (a.patch as Partial<Settings>) : { paletteHotkey: a.accelerator as string }
@@ -457,6 +523,7 @@ class MockBackend {
         }
         this.state.settings = { ...this.state.settings, ...patch }
         this.commitSettings()
+        if ("snippetSuggestions" in patch) this.emitSuggestions()
         if ("icloudSync" in patch)
           this.emit("kudzu://sync", patch.icloudSync ? { state: "upToDate", lastSync: new Date().toISOString() } : { state: "off" })
         return r(this.state.settings)

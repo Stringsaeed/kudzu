@@ -8,7 +8,7 @@ import { create } from "zustand"
 import { api, Events, on } from "./backend"
 import { usageById, type SnippetUsage } from "./stats"
 import type { ClipFilter } from "./clipboard"
-import type { AppState, EngineStatus, Group, Library, Settings, Snippet, TriggerConflict } from "./types"
+import type { AppState, EngineStatus, Group, Library, Settings, Snippet, SuggestionState, TriggerConflict } from "./types"
 
 export type View =
   | { kind: "all" }
@@ -32,6 +32,9 @@ interface Store {
   status: EngineStatus
   usage: Map<string, SnippetUsage>
   conflicts: TriggerConflict[]
+  /** False in release builds: the suggestion UI is not mounted. */
+  suggestionsAvailable: boolean
+  suggestionState: SuggestionState | null
 
   view: View
   selectedId: string | null
@@ -64,6 +67,11 @@ interface Store {
   updateSettings: (patch: Partial<Settings>) => Promise<void>
   setPaused: (paused: boolean) => Promise<void>
   refreshConflicts: () => void
+  dismissSuggestion: (id: string) => Promise<void>
+  neverSuggestion: (id: string) => Promise<void>
+  /** Creates a snippet from the phrase, then tells the store to forget it. */
+  acceptSuggestion: (id: string) => Promise<void>
+  wipeSuggestions: () => Promise<void>
 }
 
 const emptyLibrary: Library = { formatVersion: 1, groups: [], snippets: [], usage: [] }
@@ -109,10 +117,13 @@ export const useStore = create<Store>((set, get) => ({
     agentAccess: false,
     agentWrite: true,
     agentClipboard: true,
+    snippetSuggestions: false,
   },
   status: defaultStatus,
   usage: new Map(),
   conflicts: [],
+  suggestionsAvailable: false,
+  suggestionState: null,
 
   view: { kind: "all" },
   selectedId: null,
@@ -129,9 +140,13 @@ export const useStore = create<Store>((set, get) => ({
         library: s.library,
         settings: s.settings,
         status: s.status,
+        suggestionsAvailable: s.suggestionsAvailable,
         usage: usageById(s.library),
         selectedId: get().selectedId ?? s.library.snippets[0]?.id ?? null,
       })
+      if (s.suggestionsAvailable) {
+        void api.suggestionState().then((suggestionState) => set({ suggestionState }))
+      }
       // Browser preview only: deep-link a view (?view=insights | settings:apps | favorites …).
       if (s.platform === "web") {
         const v = new URLSearchParams(location.search).get("view")
@@ -155,6 +170,7 @@ export const useStore = create<Store>((set, get) => ({
         get().refreshConflicts()
       }),
       on<Settings>(Events.settings, (settings) => set({ settings })),
+      on<SuggestionState>(Events.suggestions, (suggestionState) => set({ suggestionState })),
       on<EngineStatus>(Events.status, (status) => set({ status })),
       on<{ snippetId?: string | null; view?: View }>(Events.navigate, (p) => {
         if (p.view) set({ view: p.view })
@@ -306,5 +322,22 @@ export const useStore = create<Store>((set, get) => ({
     conflictTimer = setTimeout(() => {
       api.findConflicts().then((conflicts) => set({ conflicts }), () => {})
     }, 250)
+  },
+
+  dismissSuggestion: async (id) => {
+    set({ suggestionState: await api.suggestionDismiss(id) })
+  },
+  neverSuggestion: async (id) => {
+    set({ suggestionState: await api.suggestionNever(id) })
+  },
+  acceptSuggestion: async (id) => {
+    const phrase = get().suggestionState?.phrases.find((item) => item.id === id)
+    if (!phrase) return
+    await get().newSnippet({ content: phrase.text, triggers: [phrase.trigger], fireMode: "wholeWord" })
+    const accepted = await api.suggestionAccept(id)
+    set({ suggestionState: accepted.state })
+  },
+  wipeSuggestions: async () => {
+    set({ suggestionState: await api.suggestionWipe() })
   },
 }))

@@ -112,6 +112,12 @@ enum Job {
 struct Core {
     matcher: ExpansionMatcher,
     library: Arc<Library>,
+    /// Live only with `snippet-suggestions`. Records a gap or one key to forward after the lock drops.
+    #[cfg(feature = "snippet-suggestions")]
+    observe: crate::suggestions::TapObserve,
+    /// Bundle ids the user excluded from clipboard history. Unioned with the expansion deny list.
+    #[cfg(feature = "snippet-suggestions")]
+    extra_excluded: std::collections::HashSet<String>,
     held: HoldReplayQueue<HeldEvent>,
     hold_since: Option<Instant>,
     /// Extra time the current step of a key sequence may hold input (a `{{delay}}`).
@@ -140,6 +146,16 @@ impl Core {
     fn reset_matcher(&mut self) {
         self.matcher.reset();
         self.undo_caret_left = 0;
+        #[cfg(feature = "snippet-suggestions")]
+        self.observe.mark_gap();
+    }
+
+    #[cfg(feature = "snippet-suggestions")]
+    fn suggestion_excluded(&self, bundle: Option<&str>) -> bool {
+        let Some(bundle) = bundle else { return false };
+        kudzu_core::matching::MatchingConfig::is_builtin_excluded(bundle)
+            || self.library.config.denied_bundle_ids.contains(bundle)
+            || self.extra_excluded.contains(bundle)
     }
 
     fn start_hold(&mut self) {
@@ -213,6 +229,9 @@ struct Effects {
     job: Option<Job>,
     replay: bool,
     note: Option<activity::Note>,
+    /// Forwarded after `core` is unlocked. Absent unless the suggestion feature is compiled in.
+    #[cfg(feature = "snippet-suggestions")]
+    observe: Option<crate::suggestions::ObservedTyping>,
 }
 
 /// Why an insertion step failed.
@@ -255,6 +274,9 @@ pub(crate) struct Imp {
     jobs: Mutex<Option<Sender<Job>>>,
     last_status: Mutex<Option<EngineStatus>>,
     own_pid: i32,
+    /// Installed by the shell when snippet suggestions are on. The tap only try-sends.
+    #[cfg(feature = "snippet-suggestions")]
+    feed: crate::suggestions::FeedState,
 }
 
 impl Imp {
@@ -299,12 +321,18 @@ impl Imp {
                     frontmost_bundle: None,
                     keys: KeyContext::default(),
                     input_epoch: input_source::epoch(),
+                    #[cfg(feature = "snippet-suggestions")]
+                    observe: crate::suggestions::TapObserve::default(),
+                    #[cfg(feature = "snippet-suggestions")]
+                    extra_excluded: std::collections::HashSet::new(),
                 }),
                 flags,
                 tap: Mutex::new(None),
                 jobs: Mutex::new(spawned.ok().map(|_| sender)),
                 last_status: Mutex::new(None),
                 own_pid: std::process::id() as i32,
+                #[cfg(feature = "snippet-suggestions")]
+                feed: crate::suggestions::FeedState::new(),
             }
         })
     }
@@ -386,6 +414,25 @@ impl Imp {
     pub fn set_suppressed(&self, suppressed: bool) {
         self.flags.suppressed.store(suppressed, Ordering::SeqCst);
         lock(&self.core).reset_matcher();
+    }
+
+    /// Installs or removes the suggestion feed. Without the feature this is a no-op, so a
+    /// release build never copies keys out of the tap.
+    pub fn set_suggestion_feed(
+        &self,
+        enabled: bool,
+        extra_excluded: Vec<String>,
+        feed: Option<std::sync::mpsc::SyncSender<crate::suggestions::ObservedTyping>>,
+    ) {
+        #[cfg(feature = "snippet-suggestions")]
+        {
+            self.feed.set(enabled, feed);
+            lock(&self.core).extra_excluded = extra_excluded.into_iter().collect();
+        }
+        #[cfg(not(feature = "snippet-suggestions"))]
+        {
+            let _ = (enabled, extra_excluded, feed);
+        }
     }
 
     pub fn status(&self) -> EngineStatus {
@@ -525,7 +572,12 @@ impl Imp {
         let mut effects = Effects::default();
         let swallow = {
             let mut core = lock(&self.core);
-            self.receive_locked(&mut core, kind, event, mode, &mut effects)
+            let swallow = self.receive_locked(&mut core, kind, event, mode, &mut effects);
+            #[cfg(feature = "snippet-suggestions")]
+            {
+                effects.observe = core.observe.take(self.feed.enabled());
+            }
+            swallow
         };
         for held in effects.post_unmatched {
             held.post(SYNTHETIC_MARKER);
@@ -538,6 +590,10 @@ impl Imp {
         }
         if let Some(note) = effects.note {
             self.send(Job::Note(note));
+        }
+        #[cfg(feature = "snippet-suggestions")]
+        if let Some(msg) = effects.observe.take() {
+            self.feed.push(msg);
         }
         swallow
     }
@@ -596,6 +652,9 @@ impl Imp {
             return false;
         }
         if !self.typed_allowed() {
+            // Secure Input, pause, or a Kudzu window: do not copy the key, and forget the sentence.
+            #[cfg(feature = "snippet-suggestions")]
+            core.observe.mark_gap();
             effects.note = self.observe_blocked(core, key_down, event);
             effects.replay = replay;
             return false;
@@ -654,11 +713,34 @@ impl Imp {
         };
         let undo_caret = std::mem::take(&mut core.undo_caret_left);
         let bundle = core.frontmost_bundle.clone();
+        // Clone only when suggestions are on and this app is one we are allowed to learn from.
+        // Excluded apps, including password managers, never leave the tap.
+        #[cfg(feature = "snippet-suggestions")]
+        let forward = if self.feed.enabled() {
+            if core.suggestion_excluded(bundle.as_deref()) {
+                core.observe.mark_gap();
+                None
+            } else {
+                Some(input.clone())
+            }
+        } else {
+            None
+        };
         let Some(event) = core.matcher.handle(input, bundle.as_deref()) else {
+            #[cfg(feature = "snippet-suggestions")]
+            if let Some(captured) = forward {
+                core.observe.offer_key(captured, false, false);
+            }
             effects.note = activity::Note::skipped(core.matcher.skipped(bundle.as_deref()), pid);
             effects.replay = replay;
             return false;
         };
+        #[cfg(feature = "snippet-suggestions")]
+        {
+            // The trigger is about to be replaced. Do not learn it, and do not keep the sentence.
+            let _ = forward;
+            core.observe.mark_gap();
+        }
         if core.busy {
             core.reset_matcher();
             effects.note = activity::Note::dropped(&event, pid);
