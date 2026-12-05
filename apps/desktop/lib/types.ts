@@ -103,6 +103,33 @@ export interface Settings {
   agentWrite: boolean
   /** Agents may search clipboard history; secrets are always withheld. */
   agentClipboard: boolean
+  /** Offer to save phrases the user types repeatedly. Off unless they turn it on. */
+  snippetSuggestions: boolean
+}
+
+/** A phrase Kudzu noticed, with a trigger the user can change. */
+export interface PhraseSuggestion {
+  id: string
+  text: string
+  count: number
+  trigger: string
+}
+
+/** Local suggestion store. Empty and unused when `suggestionsAvailable` is false. */
+export interface SuggestionState {
+  enabled: boolean
+  phrases: PhraseSuggestion[]
+  /** Repeat counters that do not store the phrase text. */
+  countEntries: number
+  /** Phrases the user asked never to suggest. Stored as hashes, not text. */
+  suppressed: number
+}
+
+/** Accepting a suggestion returns the text to put in a new snippet. */
+export interface AcceptedSuggestion {
+  text: string
+  trigger: string
+  state: SuggestionState
 }
 
 /** How to connect an MCP client to this copy of Kudzu (mirrors Rust `AgentSetup`). */
@@ -346,4 +373,6 @@ export interface AppState {
   settings: Settings
   status: EngineStatus
   platform: "macos" | "windows" | "linux" | "web"
+  /** This build can learn phrases. Release builds report false and hide the UI. */
+  suggestionsAvailable: boolean
 }

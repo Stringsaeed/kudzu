@@ -70,3 +70,8 @@ jobs:
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
+      - name: Rust snippet suggestions feature
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo clippy -p kudzu-engine -p kudzu-desktop --all-targets --features snippet-suggestions -- -D warnings
+          cargo test -p kudzu-engine -p kudzu-desktop --features snippet-suggestions

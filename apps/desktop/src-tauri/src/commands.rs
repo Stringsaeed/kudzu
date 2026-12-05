@@ -33,6 +33,8 @@ pub struct AppStatePayload {
     settings: Settings,
     status: EngineStatus,
     platform: &'static str,
+    /// False in release builds. The suggestion UI stays hidden, and the tap does not copy keys.
+    suggestions_available: bool,
 }
 
 fn platform() -> &'static str {
@@ -64,7 +66,13 @@ pub fn get_state(core: Core) -> AppStatePayload {
         let s = core.store.lock();
         (s.library.clone(), s.settings.clone())
     };
-    AppStatePayload { library, settings, status: status_of(&core), platform: platform() }
+    AppStatePayload {
+        library,
+        settings,
+        status: status_of(&core),
+        platform: platform(),
+        suggestions_available: kudzu_engine::SNIPPET_SUGGESTIONS,
+    }
 }
 
 // MARK: Snippets
@@ -339,6 +347,10 @@ pub fn update_settings(app: AppHandle, core: Core, patch: serde_json::Value) -> 
     if old.clipboard_retention_days != new.clipboard_retention_days {
         let c = core.inner().clone();
         std::thread::spawn(move || crate::clipboard::prune(&c));
+    }
+    if old.snippet_suggestions != new.snippet_suggestions || old.clipboard_ignored_apps != new.clipboard_ignored_apps {
+        crate::suggestions::sync_engine(&core);
+        let _ = app.emit(crate::suggestions::EV_SUGGESTIONS, &crate::suggestions::view_state(&core));
     }
     Ok(new)
 }

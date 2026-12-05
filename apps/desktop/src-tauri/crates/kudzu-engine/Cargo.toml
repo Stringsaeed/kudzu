@@ -14,6 +14,11 @@ chrono.workspace = true
 log.workspace = true
 unicode-segmentation = "1"
 
+[features]
+default = []
+# Off in release builds. The expansion tap only forwards keys when this is on.
+snippet-suggestions = []
+
 [target.'cfg(target_os = "macos")'.dependencies]
 core-foundation = "0.10"
 core-foundation-sys = "0.8"

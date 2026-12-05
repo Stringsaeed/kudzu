@@ -11,6 +11,7 @@ mod permissions;
 mod settings;
 mod state;
 mod store;
+mod suggestions;
 mod tray;
 mod updater;
 mod windows;
@@ -104,6 +105,7 @@ pub fn run() {
                 store.settings.launch_at_login && !store.settings.launch_at_login_needs_approval,
             );
             let clip = clipboard::ClipStore::load(store.dir.join("clipboard"));
+            let suggestions = suggestions::Suggestions::load(store.dir.join("suggestions.json"));
             let core = Arc::new(AppCore {
                 app: app.handle().clone(),
                 store: Mutex::new(store),
@@ -116,6 +118,7 @@ pub fn run() {
                 clip_target: Mutex::new(None),
                 registered_clip_hotkey: Mutex::new(None),
                 activity: Mutex::new(kudzu_core::activity::ActivityLog::new()),
+                suggestions,
             });
             app.manage(core.clone());
 
@@ -128,6 +131,7 @@ pub fn run() {
             }
             engine.start();
             *core.engine.lock() = Some(engine);
+            suggestions::start(&core);
 
             // Shell
             tray::create(app.handle())?;
@@ -252,6 +256,11 @@ pub fn run() {
             clipboard::set_clipboard_hotkey,
             agent::agent_setup,
             agent::install_agent_skill,
+            suggestions::suggestion_state,
+            suggestions::suggestion_dismiss,
+            suggestions::suggestion_never,
+            suggestions::suggestion_accept,
+            suggestions::suggestion_wipe,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Kudzu")
@@ -262,6 +271,7 @@ pub fn run() {
             }
             if let tauri::RunEvent::Exit = &event {
                 clipboard::flush(app);
+                suggestions::flush(&core(app));
                 agent::shut_down();
                 // Quitting with a downloaded update installs it, so the next launch is current.
                 updater::install_on_quit(app);

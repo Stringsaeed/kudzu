@@ -60,6 +60,8 @@ pub struct AppCore {
     /// Recent expansion attempts ("Why didn't this expand?"). Memory only: never written to
     /// disk, synced or offered to AI agents, and gone when the app quits.
     pub activity: Mutex<kudzu_core::activity::ActivityLog>,
+    /// Repeated phrases offered as snippets. Local file only: not synced, not shown to agents.
+    pub suggestions: crate::suggestions::Suggestions,
 }
 
 impl AppCore {
@@ -75,6 +77,13 @@ impl AppCore {
             (store.library.clone(), self.engine_library(&store))
         };
         let _ = self.app.emit(EV_LIBRARY, &library);
+        if self.suggestions.note_snippets(&library.snippets) {
+            self.suggestions.save();
+            let _ = self.app.emit(
+                crate::suggestions::EV_SUGGESTIONS,
+                &crate::suggestions::view_state(self),
+            );
+        }
         if let Some(engine) = self.engine() {
             engine.reload(engine_lib);
         }
