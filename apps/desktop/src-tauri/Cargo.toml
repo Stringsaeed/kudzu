@@ -33,6 +33,12 @@ tauri-plugin-updater = "2"
 tokio = { version = "1", features = ["time", "sync"] }
 tauri-plugin-log = "2"
 
+[features]
+default = []
+# Experimental snippet suggestions. Not part of the release build: the expansion tap
+# stays as it is unless this feature is passed to cargo.
+snippet-suggestions = ["kudzu-engine/snippet-suggestions"]
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSArray", "NSData", "NSDictionary", "NSError", "NSKeyedArchiver", "NSString", "NSValue", "NSObject", "NSDate", "block2"] }

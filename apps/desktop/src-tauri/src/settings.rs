@@ -92,6 +92,12 @@ pub struct Settings {
     /// Agents may search clipboard history (secrets are always withheld).
     #[serde(rename = "agentClipboard")]
     pub agent_clipboard: bool,
+    /// Notice phrases typed repeatedly and offer to save them as snippets.
+    ///
+    /// Off by default. A build without the `snippet-suggestions` feature ignores this and
+    /// does not watch keystrokes for it.
+    #[serde(rename = "snippetSuggestions")]
+    pub snippet_suggestions: bool,
 }
 
 impl Default for Settings {
@@ -124,6 +130,7 @@ impl Default for Settings {
             agent_access: false,
             agent_write: true,
             agent_clipboard: true,
+            snippet_suggestions: false,
         }
     }
 }

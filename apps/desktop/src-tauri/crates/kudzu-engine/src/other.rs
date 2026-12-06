@@ -49,6 +49,16 @@ impl Imp {
         self.publish_status();
     }
 
+    /// Snippet suggestions need a macOS event tap. Other platforms ignore the feed.
+    pub fn set_suggestion_feed(
+        &self,
+        enabled: bool,
+        extra_excluded: Vec<String>,
+        feed: Option<std::sync::mpsc::SyncSender<crate::suggestions::ObservedTyping>>,
+    ) {
+        let _ = (enabled, extra_excluded, feed);
+    }
+
     pub fn set_suppressed(&self, _suppressed: bool) {}
 
     pub fn status(&self) -> EngineStatus {

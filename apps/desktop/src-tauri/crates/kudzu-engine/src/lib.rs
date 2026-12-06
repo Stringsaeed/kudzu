@@ -17,6 +17,7 @@ mod input;
 mod library;
 mod plan;
 mod status;
+pub mod suggestions;
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -159,6 +160,10 @@ pub struct EngineLibrary {
     pub locale: String,
 }
 
+/// Whether this binary can learn repeated phrases. Release builds leave it false, so the
+/// expansion tap does not copy keystrokes for suggestions.
+pub const SNIPPET_SUGGESTIONS: bool = cfg!(feature = "snippet-suggestions");
+
 /// The expansion engine. Cheap to clone the `Arc`; all methods are thread-safe.
 pub struct Engine {
     imp: Arc<platform::Imp>,
@@ -188,6 +193,19 @@ impl Engine {
     /// Pauses or resumes expansion.
     pub fn set_paused(&self, paused: bool) {
         self.imp.set_paused(paused);
+    }
+
+    /// Turns the suggestion feed on or off. No-op unless built with `snippet-suggestions`.
+    ///
+    /// `extra_excluded` are bundle ids the user blocked in addition to expansion's deny list
+    /// (clipboard history's ignored apps). The tap never waits on `feed`.
+    pub fn set_suggestion_feed(
+        &self,
+        enabled: bool,
+        extra_excluded: Vec<String>,
+        feed: Option<std::sync::mpsc::SyncSender<suggestions::ObservedTyping>>,
+    ) {
+        self.imp.set_suggestion_feed(enabled, extra_excluded, feed);
     }
 
     /// While true (our palette or form window has focus) typed keys never expand.

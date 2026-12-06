@@ -56,20 +56,28 @@ impl MatchingConfig {
         ASCII.chars().chain(OTHER.chars()).collect()
     }
 
+    /// Password managers, Keychain, Passwords, and the login window.
+    ///
+    /// These stay excluded even if a user removes them from the deny list. Expansion and
+    /// snippet suggestions both consult [`is_builtin_excluded`](Self::is_builtin_excluded).
+    const BUILTIN_EXCLUDED: &'static [&'static str] = &[
+        "com.1password.1password",
+        "com.agilebits.onepassword7",
+        "com.agilebits.onepassword-osx",
+        "com.bitwarden.desktop",
+        "com.apple.keychainaccess",
+        "com.apple.Passwords",
+        "com.apple.loginwindow",
+    ];
+
     /// Password managers and the login window.
     pub fn default_denied_bundle_ids() -> HashSet<String> {
-        [
-            "com.1password.1password",
-            "com.agilebits.onepassword7",
-            "com.agilebits.onepassword-osx",
-            "com.bitwarden.desktop",
-            "com.apple.keychainaccess",
-            "com.apple.Passwords",
-            "com.apple.loginwindow",
-        ]
-        .into_iter()
-        .map(String::from)
-        .collect()
+        Self::BUILTIN_EXCLUDED.iter().copied().map(str::to_string).collect()
+    }
+
+    /// Whether `bundle_id` is a built-in exclusion (password manager or the login window).
+    pub fn is_builtin_excluded(bundle_id: &str) -> bool {
+        Self::BUILTIN_EXCLUDED.contains(&bundle_id)
     }
 
     /// Terminals prefer paste.
@@ -406,4 +414,20 @@ pub struct TriggerConflict {
 /// Finds duplicate and shadowed triggers among effectively enabled snippets.
 pub fn find_conflicts(snippets: &[SnippetRecord], groups: &[GroupRecord]) -> Vec<TriggerConflict> {
     conflicts::find(snippets, groups)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MatchingConfig;
+
+    #[test]
+    fn builtin_exclusions_are_the_default_deny_list() {
+        let denied = MatchingConfig::default_denied_bundle_ids();
+        assert!(denied.iter().all(|id| MatchingConfig::is_builtin_excluded(id)));
+        assert_eq!(denied.len(), MatchingConfig::BUILTIN_EXCLUDED.len());
+        assert!(MatchingConfig::is_builtin_excluded("com.1password.1password"));
+        assert!(MatchingConfig::is_builtin_excluded("com.bitwarden.desktop"));
+        assert!(MatchingConfig::is_builtin_excluded("com.apple.loginwindow"));
+        assert!(!MatchingConfig::is_builtin_excluded("com.apple.Safari"));
+    }
 }

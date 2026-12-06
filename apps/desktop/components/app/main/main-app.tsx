@@ -25,6 +25,7 @@ import { SettingsView } from "./settings"
 import { ShortcutsDialog } from "./shortcuts"
 import { Sidebar } from "./sidebar"
 import { SnippetList, type SnippetListHandle } from "./snippet-list"
+import { SuggestionCard } from "./suggestions"
 import { Toolbar } from "./toolbar"
 
 export function MainApp() {
@@ -216,6 +217,7 @@ export function MainApp() {
       <CommandMenu onOpenGroupSettings={setGroupSettings} onDelete={requestDelete} />
       <ShortcutsDialog />
       <GroupSettingsDialog group={groupSettings} onOpenChange={(o) => !o && setGroupSettings(null)} />
+      {settings.onboardingCompleted && <SuggestionCard />}
       <Toaster position="bottom-center" />
     </TooltipProvider>
   )
