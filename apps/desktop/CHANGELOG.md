@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/Stringsaeed/kudzu/compare/v0.8.0...v0.9.0) (2026-12-07)
+
+
+### Features
+
+* **desktop:** ship snippet suggestions in release builds ([#57](https://github.com/Stringsaeed/kudzu/issues/57)) ([0f4654b](https://github.com/Stringsaeed/kudzu/commit/0f4654b39cc6231ee5656c5a6347148a7aff79aa))
+* **desktop:** snippet suggestions (experimental) ([#55](https://github.com/Stringsaeed/kudzu/issues/55)) ([be3b76d](https://github.com/Stringsaeed/kudzu/commit/be3b76d5e6951036eab47b4f41b0d29ddd95a63d))
+
+
+### Fixes
+
+* **desktop:** upgrade Next.js to 16.5.0 for security fixes ([#58](https://github.com/Stringsaeed/kudzu/issues/58)) ([6fd60b9](https://github.com/Stringsaeed/kudzu/commit/6fd60b92305e87144d18e2725ebd0817051fee62))
+
 ## [0.8.0](https://github.com/Stringsaeed/kudzu/compare/v0.7.0...v0.8.0) (2026-12-01)
 
 
