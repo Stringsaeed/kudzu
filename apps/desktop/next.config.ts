@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   // In dev, Tauri loads from the dev server; keep asset URLs absolute for both.
   assetPrefix: isProd ? undefined : undefined,
   devIndicators: false,
+  experimental: { agentUpgrade: "security" },
   turbopack: {
     rules: {
       "*.css": {
