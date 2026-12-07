@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   AlertDialog,
@@ -85,7 +86,10 @@ export function SuggestionSettings() {
   return (
     <section className="flex flex-col gap-2" aria-label="Snippet suggestions">
       <div className="px-1">
-        <h2 className="text-[13px] font-semibold">Suggestions</h2>
+        <h2 className="flex items-center gap-2 text-[13px] font-semibold">
+          Suggestions
+          <Badge variant="secondary">Experimental</Badge>
+        </h2>
         <p className="text-xs text-muted-foreground">
           When you type the same phrase a few times, Kudzu can offer to save it. Everything stays on this Mac. Nothing is sent anywhere.
         </p>
@@ -96,7 +100,7 @@ export function SuggestionSettings() {
             <label htmlFor="suggest-snippets" className="text-[13px] font-medium">
               Suggest snippets
             </label>
-            <p className="text-xs text-muted-foreground">Off leaves expansion exactly as it is today. Turn it on to start noticing repeated phrases.</p>
+            <p className="text-xs text-muted-foreground">Experimental, and off until you turn it on. Expansion stays as it is today while this is off.</p>
           </div>
           <Switch
             id="suggest-snippets"

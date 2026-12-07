@@ -59,6 +59,7 @@ mkdir -p "$DIST"
 
 # Builds the frontend, both architectures, lipo's them, signs with the hardened runtime,
 # notarizes + staples the .app, then makes the DMG and the signed updater archive.
+# Cargo default features include snippet-suggestions. The in-app switch stays off.
 pnpm tauri build --target "$TARGET" --bundles app,dmg ${TAURI_ARGS[@]+"${TAURI_ARGS[@]}"}
 
 APP="$BUNDLE/macos/Kudzu.app"
