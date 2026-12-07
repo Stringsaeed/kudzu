@@ -67,11 +67,7 @@ jobs:
           pnpm build
       - name: Rust (clippy, tests)
         working-directory: apps/desktop/src-tauri
+        # snippet-suggestions is a default feature, so this is the release configuration.
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
-      - name: Rust snippet suggestions feature
-        working-directory: apps/desktop/src-tauri
-        run: |
-          cargo clippy -p kudzu-engine -p kudzu-desktop --all-targets --features snippet-suggestions -- -D warnings
-          cargo test -p kudzu-engine -p kudzu-desktop --features snippet-suggestions

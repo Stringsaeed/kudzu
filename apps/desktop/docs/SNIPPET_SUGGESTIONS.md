@@ -1,11 +1,8 @@
 # Snippet suggestions
 
-Experimental. Kudzu can notice a phrase you type a few times and offer to save it as a snippet. Two switches have to be on, and both default to off:
+Experimental. Kudzu can notice a phrase you type a few times and offer to save it as a snippet. The detector is compiled into release, beta, and local `pnpm tauri build` builds (Cargo feature `snippet-suggestions` is on by default). v0.8.0 shipped without it. The next release includes it.
 
-- The Cargo feature `snippet-suggestions`. Release builds do not pass it, so the expansion tap in v0.8.0 does not copy keystrokes for this.
-- **Settings, Expansion, Suggest snippets.** Off until you turn it on.
-
-With either switch off, expansion behaves as it does today. The matcher is not called differently, and no phrase text is recorded.
+**Settings, Expansion, Suggest snippets** stays off until you turn it on. While it is off, the expansion tap does not copy keys for this, the matcher is unchanged, and no phrase text is recorded.
 
 ## Detection
 
@@ -60,13 +57,13 @@ No new sidebar item. When a phrase is ready and the setting is on, one small car
 - **Not now** hides it until you type it again.
 - **Never** stores only the hash.
 
-**Settings, Expansion, Suggestions** is where you turn it on, read every ready phrase, see how many text-free counters exist, and erase the data. The block is missing when the Cargo feature is off.
+**Settings, Expansion, Suggestions** is where you turn it on, read every ready phrase, see how many text-free counters exist, and erase the data. The heading is marked Experimental. The switch starts off.
 
 ## Testing
 
 `kudzu_core::suggestions` is pure Rust and is what CI runs on every build. The tests cover the repeat threshold, one entry per phrase, longer phrases replacing a shorter prefix, sentences not running together, backspace, secure input, excluded apps, secrets and long tokens, paste-sized events, the disabled switch, dismiss, never, accept, wipe, 14-day expiry, existing snippets, snapshot round-trip (the unfinished word is not in the file), and trigger initials.
 
-The engine's queue logic (a gap wins, a full queue does not block, turning the feed off drops keys) is tested without macOS. The tap wiring itself is behind the Cargo feature and is type-checked in CI with `--features snippet-suggestions`. The default `cargo test` does not enable the feature, which is the release configuration.
+The engine's queue logic (a gap wins, a full queue does not block, turning the feed off drops keys) is tested without macOS. The tap wiring is part of the default Cargo features, so `cargo test` and the release build both compile it. CI type-checks that configuration.
 
 ## Try it locally
 
@@ -79,16 +76,16 @@ pnpm dev
 
 Open `http://localhost:3000/?suggestions` to show the setting, still off. Open `http://localhost:3000/?view=settings:expansion&suggestions=ready` to show a sample card and the saved phrase.
 
-Native macOS, with the feature compiled in:
+Native macOS. `pnpm tauri dev` and `pnpm tauri build` include the feature:
 
 ```sh
 cd apps/desktop
-pnpm tauri dev -- --features snippet-suggestions
+pnpm tauri dev
 ```
 
 Turn on **Settings, Expansion, Suggest snippets**. In another app, type a phrase of at least three words and end it with a period or Return. Do that three times. The card appears. **Create snippet** opens the editor.
 
-`pnpm tauri dev` without the feature, and `pnpm tauri build`, leave the feature out. The setting is hidden and the tap does not forward keys.
+A signed build from **Actions, Beta** (after this is on the ref you build) is the same binary the release workflow produces, with the switch still off.
 
 ## Known gaps
 

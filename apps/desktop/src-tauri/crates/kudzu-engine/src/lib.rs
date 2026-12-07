@@ -160,8 +160,8 @@ pub struct EngineLibrary {
     pub locale: String,
 }
 
-/// Whether this binary can learn repeated phrases. Release builds leave it false, so the
-/// expansion tap does not copy keystrokes for suggestions.
+/// Whether this binary can learn repeated phrases. Release builds include this. The user
+/// setting still starts off, so the tap does not copy keys until they opt in.
 pub const SNIPPET_SUGGESTIONS: bool = cfg!(feature = "snippet-suggestions");
 
 /// The expansion engine. Cheap to clone the `Arc`; all methods are thread-safe.

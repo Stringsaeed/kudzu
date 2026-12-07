@@ -34,9 +34,9 @@ tokio = { version = "1", features = ["time", "sync"] }
 tauri-plugin-log = "2"
 
 [features]
-default = []
-# Experimental snippet suggestions. Not part of the release build: the expansion tap
-# stays as it is unless this feature is passed to cargo.
+# Compiled into every app build, including `pnpm tauri build` and the signed release.
+# The Settings switch still defaults to off, so nothing is collected until the user opts in.
+default = ["snippet-suggestions"]
 snippet-suggestions = ["kudzu-engine/snippet-suggestions"]
 
 [target.'cfg(target_os = "macos")'.dependencies]

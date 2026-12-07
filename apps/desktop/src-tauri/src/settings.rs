@@ -94,8 +94,7 @@ pub struct Settings {
     pub agent_clipboard: bool,
     /// Notice phrases typed repeatedly and offer to save them as snippets.
     ///
-    /// Off by default. A build without the `snippet-suggestions` feature ignores this and
-    /// does not watch keystrokes for it.
+    /// Off by default, including in release builds. Nothing is collected until the user turns it on.
     #[serde(rename = "snippetSuggestions")]
     pub snippet_suggestions: bool,
 }
