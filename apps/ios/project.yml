@@ -14,10 +14,6 @@ settings:
     CURRENT_PROJECT_VERSION: 1
     MARKETING_VERSION: "1.0.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-packages:
-  KeyboardKit:
-    url: https://github.com/KeyboardKit/KeyboardKit.git
-    from: 9.9.0
 targets:
   Kudzu:
     type: application
@@ -76,7 +72,7 @@ targets:
           - Info.plist
           - SnippetLibraryStore.swift
       - path: Shared/SnippetLibraryStore.swift
-      - path: Shared/KudzuBrand.swift
+      - path: Shared/KudzuPalette.swift
     settings:
       base:
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
@@ -93,8 +89,6 @@ targets:
           - "@executable_path/Frameworks"
           - "@executable_path/../../Frameworks"
         SWIFT_EMIT_LOC_STRINGS: YES
-    dependencies:
-      - package: KeyboardKit
 schemes:
   Kudzu:
     build:
