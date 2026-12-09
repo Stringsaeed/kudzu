@@ -22,7 +22,8 @@ final class KudzuPopupView: UIView {
     super.init(frame: frame)
     isUserInteractionEnabled = false
     isHidden = true
-    layer.cornerRadius = 8
+    layer.cornerRadius = KudzuKeyStyle.cornerRadius
+    clipsToBounds = true
     label.textAlignment = .center
     label.font = .systemFont(ofSize: 28, weight: .regular)
     label.translatesAutoresizingMaskIntoConstraints = false
@@ -56,7 +57,7 @@ final class KudzuAlternateBar: UIView {
     super.init(frame: frame)
     isUserInteractionEnabled = false
     isHidden = true
-    layer.cornerRadius = 8
+    layer.cornerRadius = KudzuKeyStyle.cornerRadius
     clipsToBounds = true
   }
 

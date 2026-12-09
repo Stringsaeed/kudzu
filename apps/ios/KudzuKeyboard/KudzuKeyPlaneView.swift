@@ -57,6 +57,7 @@ final class KudzuKeyPlaneView: UIView {
   func dropCache() {
     baseImage = nil
     renderedToken = -1
+    KudzuKeyCap.clear()
     setNeedsDisplay()
   }
 
@@ -78,9 +79,9 @@ final class KudzuKeyPlaneView: UIView {
     guard let context = UIGraphicsGetCurrentContext() else { return }
     for id in pressed {
       guard let key = keys.first(where: { $0.id == id }) else { continue }
-      let keyRect = cg(key.frame).insetBy(dx: -2, dy: -2)
+      let keyRect = footprint(of: key)
       guard rect.intersects(keyRect) else { continue }
-      draw(key, pressed: true, in: context)
+      draw(key, fingerDown: true, erase: true, in: context)
     }
   }
 
@@ -97,46 +98,65 @@ final class KudzuKeyPlaneView: UIView {
     format.scale = max(traitCollection.displayScale, 1)
     format.opaque = true
     let renderer = UIGraphicsImageRenderer(bounds: bounds, format: format)
+    KudzuKeyCap.prewarm(dark: dark, scale: format.scale)
     return renderer.image { context in
       KudzuPalette.board(dark: dark).setFill()
       context.fill(bounds)
-      for key in keys where !pressed.contains(key.id) {
-        draw(key, pressed: key.lit, in: context.cgContext)
-      }
-      for key in keys where pressed.contains(key.id) {
-        draw(key, pressed: false, in: context.cgContext)
+      for key in keys {
+        draw(key, fingerDown: false, erase: false, in: context.cgContext)
       }
     }
   }
 
-  private func draw(_ key: KudzuKey, pressed: Bool, in context: CGContext) {
-    let rect = cg(key.frame).insetBy(dx: 0, dy: 0)
+  /// Resting caps are baked into `baseImage`. A finger-down key is erased
+  /// back to the board color and the sunk cap is drawn on top, so the larger
+  /// resting shadow does not show around the smaller pressed one.
+  private func draw(_ key: KudzuKey, fingerDown: Bool, erase: Bool, in context: CGContext) {
+    let rect = cg(key.frame)
     guard rect.width > 1, rect.height > 1 else { return }
-    let radius = min(8, rect.height * 0.22)
-    let path = UIBezierPath(roundedRect: rect, cornerRadius: radius)
-    fill(for: key, pressed: pressed).setFill()
-    path.fill()
+    let area = footprint(of: key)
+    if erase {
+      context.saveGState()
+      context.setFillColor(KudzuPalette.board(dark: dark).cgColor)
+      context.fill(area.insetBy(dx: -0.5, dy: -0.5))
+      context.restoreGState()
+    }
+    let kind = KudzuKeyStyle.kind(
+      special: key.special,
+      accent: key.accent,
+      shiftOn: key.role == .shift && key.lit
+    )
+    let cap = KudzuKeyCap.image(
+      kind: kind,
+      dark: dark,
+      pressed: fingerDown,
+      scale: traitCollection.displayScale
+    )
+    cap.draw(in: area)
+    let shift = fingerDown ? KudzuKeyStyle.sink : 0
+    let legendRect = rect.offsetBy(dx: 0, dy: shift)
     if key.role == .nextKeyboard {
-      drawGlobe(in: rect, color: KudzuPalette.ink(dark: dark))
+      drawGlobe(in: legendRect, color: KudzuKeyStyle.face(kind, dark: dark, pressed: fingerDown).legend)
       return
     }
     guard !key.label.isEmpty else { return }
-    let color = key.label == "space" ? KudzuPalette.muted(dark: dark) : KudzuPalette.ink(dark: dark)
-    let maxSize = key.special || key.label.count > 1 ? rect.height * 0.34 : rect.height * 0.48
+    let face = KudzuKeyStyle.face(kind, dark: dark, pressed: fingerDown)
+    let color = key.label == "space" ? KudzuPalette.muted(dark: dark) : face.legend
+    let maxSize = key.special || key.label.count > 1 ? rect.height * 0.34 : rect.height * 0.46
     let weight: UIFont.Weight = key.special || key.label.count > 1 ? .medium : .regular
-    let font = fittedFont(key.label, max: maxSize, weight: weight, width: rect.width - 6)
+    let font = fittedFont(key.label, max: maxSize, weight: weight, width: rect.width - 8)
     let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
     let size = (key.label as NSString).size(withAttributes: attributes)
-    let origin = CGPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2)
+    let origin = CGPoint(
+      x: legendRect.midX - size.width / 2,
+      y: legendRect.midY - size.height / 2 - KudzuKeyStyle.lipHeight * 0.25
+    )
     (key.label as NSString).draw(at: origin, withAttributes: attributes)
     _ = context
   }
 
-  private func fill(for key: KudzuKey, pressed: Bool) -> UIColor {
-    if pressed || key.lit { return KudzuPalette.pressedFill(dark: dark) }
-    if key.accent { return KudzuPalette.accentFill(dark: dark) }
-    if key.special { return KudzuPalette.specialFill(dark: dark) }
-    return KudzuPalette.keyFill(dark: dark)
+  private func footprint(of key: KudzuKey) -> CGRect {
+    cg(key.frame).insetBy(dx: -KudzuKeyStyle.shadowReach, dy: -KudzuKeyStyle.shadowReach)
   }
 
   private func fittedFont(_ text: String, max: CGFloat, weight: UIFont.Weight, width: CGFloat) -> UIFont {
@@ -286,7 +306,7 @@ final class KudzuKeyPlaneView: UIView {
     var dirty = CGRect.null
     for id in Set(previous).union(ids) {
       guard let key = keys.first(where: { $0.id == id }) else { continue }
-      let rect = cg(key.frame).insetBy(dx: -3, dy: -3)
+      let rect = cg(key.frame).insetBy(dx: -KudzuKeyStyle.dirtyOutset, dy: -KudzuKeyStyle.dirtyOutset)
       dirty = dirty.isNull ? rect : dirty.union(rect)
     }
     if dirty.isNull || dirty.isInfinite {

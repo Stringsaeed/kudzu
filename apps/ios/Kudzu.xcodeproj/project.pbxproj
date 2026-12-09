@@ -27,6 +27,7 @@
 		A11A20000000000000000002 /* KudzuPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A10000000000000000001 /* KudzuPalette.swift */; };
 		A11A20000000000000000003 /* KudzuInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A10000000000000000002 /* KudzuInputView.swift */; };
 		A11A20000000000000000004 /* KudzuKeyFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A10000000000000000003 /* KudzuKeyFeedback.swift */; };
+		A11A2000000000000000000F /* KudzuKeyCap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A1000000000000000000E /* KudzuKeyCap.swift */; };
 		A11A20000000000000000005 /* KudzuKeyChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A10000000000000000004 /* KudzuKeyChrome.swift */; };
 		A11A20000000000000000006 /* KudzuSnippetBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A10000000000000000005 /* KudzuSnippetBar.swift */; };
 		A11A20000000000000000007 /* KudzuSnippetPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A10000000000000000006 /* KudzuSnippetPanel.swift */; };
@@ -85,6 +86,7 @@
 		A11A10000000000000000001 /* KudzuPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuPalette.swift; sourceTree = "<group>"; };
 		A11A10000000000000000002 /* KudzuInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuInputView.swift; sourceTree = "<group>"; };
 		A11A10000000000000000003 /* KudzuKeyFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuKeyFeedback.swift; sourceTree = "<group>"; };
+		A11A1000000000000000000E /* KudzuKeyCap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuKeyCap.swift; sourceTree = "<group>"; };
 		A11A10000000000000000004 /* KudzuKeyChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuKeyChrome.swift; sourceTree = "<group>"; };
 		A11A10000000000000000005 /* KudzuSnippetBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuSnippetBar.swift; sourceTree = "<group>"; };
 		A11A10000000000000000006 /* KudzuSnippetPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KudzuSnippetPanel.swift; sourceTree = "<group>"; };
@@ -160,6 +162,7 @@
 				0654064B9B5720C5B6B25DEC /* KudzuKeyboard.entitlements */,
 				A11A10000000000000000002 /* KudzuInputView.swift */,
 				A11A10000000000000000003 /* KudzuKeyFeedback.swift */,
+				A11A1000000000000000000E /* KudzuKeyCap.swift */,
 				A11A10000000000000000004 /* KudzuKeyChrome.swift */,
 				A11A10000000000000000005 /* KudzuSnippetBar.swift */,
 				A11A10000000000000000006 /* KudzuSnippetPanel.swift */,
@@ -372,6 +375,7 @@
 				A11A20000000000000000002 /* KudzuPalette.swift in Sources */,
 				A11A20000000000000000003 /* KudzuInputView.swift in Sources */,
 				A11A20000000000000000004 /* KudzuKeyFeedback.swift in Sources */,
+				A11A2000000000000000000F /* KudzuKeyCap.swift in Sources */,
 				A11A20000000000000000005 /* KudzuKeyChrome.swift in Sources */,
 				A11A20000000000000000006 /* KudzuSnippetBar.swift in Sources */,
 				A11A20000000000000000007 /* KudzuSnippetPanel.swift in Sources */,

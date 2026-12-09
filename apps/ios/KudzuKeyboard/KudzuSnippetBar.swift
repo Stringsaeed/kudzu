@@ -97,10 +97,11 @@ final class KudzuSnippetBar: UIView {
       let button = UIButton(type: .system)
       var config = UIButton.Configuration.plain()
       config.title = snippet.chipTitle
-      config.baseForegroundColor = KudzuPalette.ink(dark: dark)
+      let chip = KudzuKeyStyle.face(.special, dark: dark, pressed: false)
+      config.baseForegroundColor = chip.legend
       config.contentInsets = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10)
-      config.background.backgroundColor = KudzuPalette.sage(dark: dark).withAlphaComponent(dark ? 0.95 : 0.7)
-      config.background.cornerRadius = 13
+      config.background.backgroundColor = chip.top
+      config.background.cornerRadius = KudzuKeyStyle.cornerRadius
       config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
         var outgoing = incoming
         outgoing.font = KudzuPalette.roundedFont(size: 13, weight: .semibold)
