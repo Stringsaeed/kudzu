@@ -11,13 +11,16 @@ import UIKit
 /// on the input view, and turn off the window's touch delay. Layout,
 /// drawing, and snippet expansion are Kudzu's.
 final class KeyboardViewController: UIInputViewController {
-  private let typer = KudzuTyper()
+  /// `KudzuTyper` is a struct. Its methods mutate the buffer and shift state.
+  private var typer = KudzuTyper()
   private let cache = KeyboardSnippetCache.shared
   private let plane = KudzuKeyPlaneView()
   private let bar = KudzuSnippetBar()
   private let popup = KudzuPopupView()
   private let alternates = KudzuAlternateBar()
   private var panel: KudzuSnippetPanel?
+  /// Kept alive so appearance changes keep calling `traitsChanged`.
+  private var traitRegistration: (any UITraitChangeRegistration)?
   private var heightConstraint: NSLayoutConstraint?
   private var barHeightConstraint: NSLayoutConstraint?
   private var observer: UUID?
@@ -88,10 +91,10 @@ final class KeyboardViewController: UIInputViewController {
       bind(snapshot)
     }
     cache.refresh()
-    registerForTraitChanges(
+    traitRegistration = registerForTraitChanges(
       [UITraitUserInterfaceStyle.self, UITraitVerticalSizeClass.self]
-    ) { (controller: KeyboardViewController, _: UITraitCollection) in
-      controller.traitsChanged()
+    ) { (self: Self, _: UITraitCollection) in
+      self.traitsChanged()
     }
   }
 
@@ -120,7 +123,7 @@ final class KeyboardViewController: UIInputViewController {
       let sinceLoad = (CFAbsoluteTimeGetCurrent() - loadStarted) * 1000
       let sinceProcess = (CFAbsoluteTimeGetCurrent() - Self.processStart) * 1000
       log.info(
-        "keys up \(Int(sinceLoad), privacy: .public) ms after load, \(Int(sinceProcess), privacy: .public) ms after process start, footprint \(residentBytes(), privacy: .public) bytes"
+        "keys up \(Int(sinceLoad), privacy: .public) ms after load, \(Int(sinceProcess), privacy: .public) ms after process start, footprint \(self.residentBytes(), privacy: .public) bytes"
       )
     }
     guard !didScheduleShiftSync else { return }

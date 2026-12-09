@@ -117,7 +117,10 @@ final class KeyboardSnippetCache {
 
   private func installWatch(directory: URL) {
     guard !watching else { return }
-    let fd = open(directory.path, O_EVTONLY)
+    // `open` and `close` are qualified so they are not the Swift or Foundation
+    // names. `String` is passed through `withCString` because the POSIX call
+    // takes a C string.
+    let fd = directory.path.withCString { Darwin.open($0, O_EVTONLY) }
     guard fd >= 0 else { return }
     watching = true
     let source = DispatchSource.makeFileSystemObjectSource(
@@ -129,7 +132,7 @@ final class KeyboardSnippetCache {
       self?.noteDirectoryChange()
     }
     source.setCancelHandler {
-      close(fd)
+      Darwin.close(fd)
     }
     source.resume()
     self.source = source

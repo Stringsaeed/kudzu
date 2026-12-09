@@ -56,6 +56,11 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           set -e
+          # Simulator compile checks pass CODE_SIGNING_ALLOWED=NO. Skip the
+          # ad-hoc resign so the build can finish without a provisioning profile.
+          if [ "${CODE_SIGNING_ALLOWED:-YES}" = "NO" ]; then
+            exit 0
+          fi
           APP="$TARGET_BUILD_DIR/$WRAPPER_NAME"
           KB="$APP/PlugIns/KudzuKeyboard.appex"
           if [ -d "$KB" ]; then

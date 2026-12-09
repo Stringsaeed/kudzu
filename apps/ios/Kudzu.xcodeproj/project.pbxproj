@@ -340,7 +340,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nAPP=\"$TARGET_BUILD_DIR/$WRAPPER_NAME\"\nKB=\"$APP/PlugIns/KudzuKeyboard.appex\"\nif [ -d \"$KB\" ]; then\n  codesign --force --sign - --entitlements \"$SRCROOT/KudzuKeyboard/KudzuKeyboard.entitlements\" \"$KB\"\nfi\ncodesign --force --sign - --entitlements \"$SRCROOT/Kudzu/Kudzu.entitlements\" \"$APP\"\n";
+			shellScript = "set -e\nif [ \"${CODE_SIGNING_ALLOWED:-YES}\" = \"NO\" ]; then\n  exit 0\nfi\nAPP=\"$TARGET_BUILD_DIR/$WRAPPER_NAME\"\nKB=\"$APP/PlugIns/KudzuKeyboard.appex\"\nif [ -d \"$KB\" ]; then\n  codesign --force --sign - --entitlements \"$SRCROOT/KudzuKeyboard/KudzuKeyboard.entitlements\" \"$KB\"\nfi\ncodesign --force --sign - --entitlements \"$SRCROOT/Kudzu/Kudzu.entitlements\" \"$APP\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
