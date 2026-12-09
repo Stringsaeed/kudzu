@@ -1,6 +1,6 @@
 # Kudzu iOS
 
-Native iOS Kudzu: SwiftUI host app + KeyboardKit keyboard extension, sharing snippets via App Group and syncing with Mac Kudzu over CloudKit.
+Native iOS Kudzu: a SwiftUI host app and a UIKit keyboard extension. They share snippets through an App Group file, and the host syncs with Mac Kudzu over CloudKit.
 
 Lives at `apps/ios/` alongside `apps/desktop/` and `apps/website/`.
 
@@ -9,8 +9,9 @@ Lives at `apps/ios/` alongside `apps/desktop/` and `apps/website/`.
 | Piece | Role |
 | --- | --- |
 | `Kudzu/` | SwiftUI host (snippet list/editor, Setup, sync status) |
-| `KudzuKeyboard/` | Custom keyboard (trigger expansion + header chips) |
-| `Shared/` | `SnippetLibraryStore` + `KudzuCloudSync` (host-only CloudKit) |
+| `KudzuKeyboard/` | UIKit keyboard (key plane, trigger expansion, header chips). No SwiftUI. |
+| `Shared/` | `SnippetLibraryStore`, `KudzuPalette`, and `KudzuCloudSync` (host-only CloudKit) |
+| `keyboard-core/` | Linux-runnable checks for layout, touches, and snippet decode. Not in the Xcode target. |
 | App icon | `../desktop/design/app-icon/Kudzu.icon` (Icon Composer, shared with Mac) |
 | App Group | `group.sh.saeed.kudzu.mobile` → `snippets.json` |
 | CloudKit | Private DB `iCloud.sh.saeed.kudzu`, zone `Kudzu`, type `KudzuSnippet` |
@@ -32,6 +33,15 @@ open Kudzu.xcodeproj
 # or:
 xcodebuild -project Kudzu.xcodeproj -scheme Kudzu \
   -destination 'platform=iOS Simulator,id=<UDID>' build
+```
+
+Layout, touch handling, and snippet decode can be checked without a device:
+
+```sh
+cd apps/ios
+swiftc -O KudzuKeyboard/Engine/*.swift Shared/SnippetLibraryStore.swift \
+  keyboard-core/main.swift -o /tmp/kudzu-keyboard-tests
+/tmp/kudzu-keyboard-tests
 ```
 
 Sign in to iCloud on the simulator/device to exercise Mac ↔ phone sync. Without an account, Setup shows a no-account status and seeds local demo snippets for keyboard testing.
