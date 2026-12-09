@@ -153,7 +153,7 @@ enum KudzuKeyStyle {
   static let highlightDark = UIColor(white: 1, alpha: 1)
   static let highlightAlphaLight: CGFloat = 0.55
   static let highlightAlphaDark: CGFloat = 0.20
-  static let shadowLight = ink
+  static let shadowLight = KudzuPalette.ink
   static let shadowDark = UIColor(white: 0, alpha: 1)
 
   static func kind(special: Bool, accent: Bool, shiftOn: Bool) -> Kind {
@@ -178,7 +178,7 @@ enum KudzuKeyStyle {
   }
 
   private static func resting(_ kind: Kind, dark: Bool) -> Face {
-    let legend = dark ? inkDark : ink
+    let legend = dark ? KudzuPalette.inkDark : KudzuPalette.ink
     let highlight = dark ? highlightDark : highlightLight
     let highlightAlpha = dark ? highlightAlphaDark : highlightAlphaLight
     let shadow = dark ? shadowDark : shadowLight
@@ -217,12 +217,12 @@ enum KudzuKeyStyle {
       // Light mode cannot go brighter than the white letter key, so the
       // resting shift (a special) turns white and the glyph turns iris.
       // Dark mode lifts the cap above the letter keys as well.
-      let shiftHighlight = mix(highlight, iris, dark ? 0.35 : 0.22)
+      let shiftHighlight = mix(highlight, KudzuPalette.iris, dark ? 0.35 : 0.22)
       return Face(
         top: dark ? shiftTopDark : letterTopLight,
         bottom: dark ? shiftBottomDark : letterBottomLight,
         lip: dark ? shiftLipDark : letterLipLight,
-        legend: iris,
+        legend: KudzuPalette.iris,
         highlight: shiftHighlight,
         highlightAlpha: dark ? 0.34 : 0.62,
         shadow: shadow
