@@ -34,3 +34,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build
+      - name: Render keyboard previews
+        run: bash apps/ios/scripts/render-keyboard-previews.sh "$GITHUB_WORKSPACE/keyboard-previews"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-previews
+          path: keyboard-previews/*.png
+          if-no-files-found: error

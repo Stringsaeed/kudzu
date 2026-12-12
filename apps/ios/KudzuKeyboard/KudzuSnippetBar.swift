@@ -14,7 +14,7 @@ final class KudzuSnippetBar: UIView {
 
   override init(frame: CGRect) {
     super.init(frame: frame)
-    status.font = KudzuPalette.roundedFont(size: 12, weight: .semibold)
+    status.font = .systemFont(ofSize: 16, weight: .regular)
     status.translatesAutoresizingMaskIntoConstraints = false
     addSubview(status)
 
@@ -25,13 +25,14 @@ final class KudzuSnippetBar: UIView {
     addSubview(scroll)
 
     stack.axis = .horizontal
-    stack.spacing = 6
+    stack.spacing = 0
     stack.alignment = .center
     stack.translatesAutoresizingMaskIntoConstraints = false
     scroll.addSubview(stack)
 
     snippetsButton.addAction(UIAction { [weak self] _ in self?.onSnippets?() }, for: .touchUpInside)
     snippetsButton.translatesAutoresizingMaskIntoConstraints = false
+    snippetsButton.accessibilityLabel = "Snippets"
     snippetsButton.setContentCompressionResistancePriority(.required, for: .horizontal)
     snippetsButton.setContentHuggingPriority(.required, for: .horizontal)
     addSubview(snippetsButton)
@@ -54,6 +55,8 @@ final class KudzuSnippetBar: UIView {
 
       snippetsButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
       snippetsButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+      snippetsButton.widthAnchor.constraint(equalToConstant: 32),
+      snippetsButton.heightAnchor.constraint(equalToConstant: 32),
     ])
   }
 
@@ -63,9 +66,16 @@ final class KudzuSnippetBar: UIView {
     let themeChanged = dark != self.dark
     self.dark = dark
     backgroundColor = KudzuPalette.board(dark: dark)
-    snippetsButton.setTitle("Snippets", for: .normal)
-    snippetsButton.titleLabel?.font = KudzuPalette.roundedFont(size: 13, weight: .semibold)
-    snippetsButton.setTitleColor(KudzuPalette.iris, for: .normal)
+    var button = UIButton.Configuration.plain()
+    button.image = UIImage(
+      systemName: "square.grid.2x2",
+      withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .medium)
+    )
+    button.baseForegroundColor = KudzuKeyStyle.actionGlyph(dark: dark)
+    button.background.backgroundColor = KudzuKeyStyle.actionFill(dark: dark)
+    button.background.cornerRadius = 16
+    button.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6)
+    snippetsButton.configuration = button
 
     if needsFullAccess {
       status.text = "Full Access needed"
@@ -79,7 +89,7 @@ final class KudzuSnippetBar: UIView {
 
     if pinned.isEmpty {
       status.text = "Kudzu · \(enabledCount)"
-      status.textColor = KudzuPalette.irisMuted
+      status.textColor = KudzuKeyStyle.secondaryText(dark: dark)
       status.isHidden = false
       scroll.isHidden = true
       chipIDs = []
@@ -93,23 +103,28 @@ final class KudzuSnippetBar: UIView {
     guard ids != chipIDs || themeChanged else { return }
     chipIDs = ids
     stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-    for snippet in pinned {
+    for (index, snippet) in pinned.enumerated() {
       let button = UIButton(type: .system)
       var config = UIButton.Configuration.plain()
       config.title = snippet.chipTitle
-      let chip = KudzuKeyStyle.face(.special, dark: dark, pressed: false)
-      config.baseForegroundColor = chip.legend
-      config.contentInsets = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10)
-      config.background.backgroundColor = chip.top
-      config.background.cornerRadius = KudzuKeyStyle.cornerRadius
+      config.baseForegroundColor = KudzuKeyStyle.chipText(dark: dark)
+      config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14)
       config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
         var outgoing = incoming
-        outgoing.font = KudzuPalette.roundedFont(size: 13, weight: .semibold)
+        outgoing.font = .systemFont(ofSize: 17, weight: .regular)
         return outgoing
       }
       button.configuration = config
       button.addAction(UIAction { [weak self] _ in self?.onChip?(snippet) }, for: .touchUpInside)
       stack.addArrangedSubview(button)
+      if index < pinned.count - 1 {
+        let rule = UIView()
+        rule.backgroundColor = KudzuKeyStyle.hairline(dark: dark)
+        rule.translatesAutoresizingMaskIntoConstraints = false
+        rule.widthAnchor.constraint(equalToConstant: 1).isActive = true
+        rule.heightAnchor.constraint(equalToConstant: 18).isActive = true
+        stack.addArrangedSubview(rule)
+      }
     }
   }
 }

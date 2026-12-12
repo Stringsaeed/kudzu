@@ -29,13 +29,13 @@ enum KudzuKeyboardLayout {
   // MARK: - Rows
 
   private static func alphabetic(_ input: Input) -> [KudzuKey] {
-    let gapX = input.width < 340 ? 5.0 : 6.0
-    let gapY = input.height < 160 ? 5.0 : 8.0
-    let padY = input.height < 160 ? 2.0 : 4.0
-    let side = 3.0
-    let left = input.insetLeft + side
-    let right = input.width - input.insetRight - side
-    let keyH = (input.height - padY * 2 - gapY * 3) / 4
+    let m = metrics(input)
+    let left = input.insetLeft + m.side
+    let right = input.width - input.insetRight - m.side
+    let keyH = m.keyH
+    let gapX = m.gapX
+    let gapY = m.gapY
+    let padY = m.padY
     let specs = rows(input)
     var placed: [KudzuKey] = []
     var nextID = 0
@@ -168,22 +168,24 @@ enum KudzuKeyboardLayout {
   // MARK: - Number pad
 
   private static func pad(_ input: Input) -> [KudzuKey] {
-    let gap = 8.0
-    let side = 4.0 + input.insetLeft
-    let rightInset = 4.0 + input.insetRight
-    let padY = 4.0
-    let keyH = (input.height - padY * 2 - gap * 3) / 4
+    let m = metrics(input)
+    let gapX = m.gapX
+    let gapY = m.gapY
+    let side = m.side + input.insetLeft
+    let rightInset = m.side + input.insetRight
+    let padY = m.padY
+    let keyH = m.keyH
     let columns = 3
     let inner = input.width - side - rightInset
-    let keyW = (inner - gap * Double(columns - 1)) / Double(columns)
+    let keyW = (inner - gapX * Double(columns - 1)) / Double(columns)
     let digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
     var keys: [KudzuKey] = []
     for index in 0..<9 {
       let column = index % columns
       let row = index / columns
       let rect = KudzuRect(
-        x: side + Double(column) * (keyW + gap),
-        y: padY + Double(row) * (keyH + gap),
+        x: side + Double(column) * (keyW + gapX),
+        y: padY + Double(row) * (keyH + gapY),
         width: keyW,
         height: keyH
       )
@@ -191,14 +193,14 @@ enum KudzuKeyboardLayout {
         textKey(id: index, row: row, label: digits[index], rect: rect, alternates: alternates(for: digits[index]))
       )
     }
-    let y = padY + 3 * (keyH + gap)
+    let y = padY + 3 * (keyH + gapY)
     let separator = input.decimalSeparator.isEmpty ? "." : input.decimalSeparator
     var bottom: [Kind] = []
     if input.board == .decimalPad { bottom.append(.symbol(separator)) }
     if input.showsGlobe { bottom.append(.globe) }
     bottom.append(.symbol("0"))
     bottom.append(.backspace)
-    let bottomGap = gap
+    let bottomGap = gapX
     let bottomW = (inner - bottomGap * Double(bottom.count - 1)) / Double(bottom.count)
     for (column, spec) in bottom.enumerated() {
       let rect = KudzuRect(
@@ -210,6 +212,37 @@ enum KudzuKeyboardLayout {
       keys.append(makeKey(id: keys.count, row: 3, spec: spec, rect: rect, input: input))
     }
     return withHits(keys, width: input.width, height: input.height)
+  }
+
+  private struct Metrics {
+    var gapX: Double
+    var gapY: Double
+    var padY: Double
+    var side: Double
+    var keyH: Double
+  }
+
+  /// Phone letter keys stay near 36pt so they stay close to square.
+  /// Extra room sits under the bottom row instead of stretching every key.
+  private static func metrics(_ input: Input, rows: Int = 4) -> Metrics {
+    let compact = input.height < 170 || input.width < 340
+    let gapX = compact ? 5.0 : 6.0
+    let gapY = compact ? 6.0 : 11.0
+    let side = compact ? 3.0 : 5.0
+    let rowsD = Double(rows)
+    let gaps = gapY * (rowsD - 1)
+    if compact {
+      let padY = 3.0
+      let keyH = max(8, (input.height - padY * 2 - gaps) / rowsD)
+      return Metrics(gapX: gapX, gapY: gapY, padY: padY, side: side, keyH: keyH)
+    }
+    let preferred: Double = input.width >= 680 ? 54 : 36
+    let available = input.height - 8 - gaps
+    let keyH = min(preferred, max(28, available / rowsD))
+    let used = keyH * rowsD + gaps
+    let spare = max(0, input.height - used)
+    let padY = min(6, max(4, spare * 0.22))
+    return Metrics(gapX: gapX, gapY: gapY, padY: padY, side: side, keyH: keyH)
   }
 
   // MARK: - Key construction

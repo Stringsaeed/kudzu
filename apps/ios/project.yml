@@ -76,6 +76,7 @@ targets:
         excludes:
           - Info.plist
           - SnippetLibraryStore.swift
+          - KudzuKeyboardPreview.swift
       - path: Shared/SnippetLibraryStore.swift
       - path: Shared/KudzuPalette.swift
     settings:

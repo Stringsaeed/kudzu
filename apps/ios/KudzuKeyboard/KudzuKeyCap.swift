@@ -87,16 +87,16 @@ enum KudzuKeyCap {
     alpha: CGFloat,
     in context: CGContext
   ) {
-    let steps = pressed ? 2 : 4
+    let steps = pressed ? 1 : 2
     let drop = pressed ? KudzuKeyStyle.pressedShadowOffsetY : KudzuKeyStyle.shadowOffsetY
-    let reach = pressed ? KudzuKeyStyle.shadowReach * 0.45 : KudzuKeyStyle.shadowReach
+    let reach = pressed ? KudzuKeyStyle.shadowReach * 0.35 : KudzuKeyStyle.shadowReach
     for step in 0..<steps {
       let t = CGFloat(step + 1) / CGFloat(steps)
-      let spread = reach * t * 0.55
-      let rect = body.offsetBy(dx: 0, dy: drop).insetBy(dx: -spread, dy: -spread * 0.35)
-      let path = UIBezierPath(roundedRect: rect, cornerRadius: KudzuKeyStyle.cornerRadius + spread * 0.25)
+      let spread = reach * t * 0.7
+      let rect = body.offsetBy(dx: 0, dy: drop).insetBy(dx: -spread * 0.25, dy: 0)
+      let path = UIBezierPath(roundedRect: rect, cornerRadius: KudzuKeyStyle.cornerRadius)
       context.saveGState()
-      context.setFillColor(color.withAlphaComponent(alpha * (1 - t * 0.65) / CGFloat(steps) * 2.1).cgColor)
+      context.setFillColor(color.withAlphaComponent(alpha * (1.15 - t * 0.45) / CGFloat(steps)).cgColor)
       context.addPath(path.cgPath)
       context.fillPath()
       context.restoreGState()
@@ -169,7 +169,7 @@ enum KudzuKeyCap {
     context.saveGState()
     context.addPath(UIBezierPath(roundedRect: rect, cornerRadius: KudzuKeyStyle.cornerRadius).cgPath)
     context.clip()
-    let band = max(3, rect.height * 0.46)
+    let band = min(2.4, max(1.6, rect.height * 0.07))
     context.drawLinearGradient(
       gradient,
       start: CGPoint(x: rect.midX, y: rect.minY),
@@ -180,11 +180,101 @@ enum KudzuKeyCap {
     let edge = pressed ? KudzuKeyStyle.pressedHighlightEdgeAlpha : KudzuKeyStyle.highlightEdgeAlpha
     context.saveGState()
     context.setStrokeColor(color.withAlphaComponent(edge).cgColor)
-    context.setLineWidth(1)
+    context.setLineWidth(0.7)
     let inset = KudzuKeyStyle.cornerRadius * 0.55
     context.move(to: CGPoint(x: rect.minX + inset, y: rect.minY + 0.8))
     context.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY + 0.8))
     context.strokePath()
     context.restoreGState()
+  }
+}
+
+extension KudzuKeyStyle {
+  static func kind(for key: KudzuKey) -> Kind {
+    kind(
+      special: key.special,
+      accent: key.accent,
+      shiftOn: key.role == .shift && key.lit,
+      primary: key.insertText == "\n"
+    )
+  }
+}
+
+/// Legends drawn on top of a cap. SF Pro for characters, SF Symbols for
+/// the modifier keys. Not baked into the cap image, so one image still
+/// serves every key of a kind.
+enum KudzuKeyLegend {
+  static func draw(key: KudzuKey, in rect: CGRect, dark: Bool, pressed: Bool) {
+    let face = KudzuKeyStyle.face(KudzuKeyStyle.kind(for: key), dark: dark, pressed: pressed)
+    let nudge = pressed ? KudzuKeyStyle.sink : 0
+    if key.label == "space" { return }
+    if let name = symbolName(for: key) {
+      let box = rect.offsetBy(dx: 0, dy: nudge)
+      drawSymbol(name, in: box, color: face.legend, point: symbolPoint(rect))
+      return
+    }
+    guard !key.label.isEmpty else { return }
+    let box = rect.offsetBy(dx: 0, dy: nudge - 0.5)
+    let word = key.label.count > 1
+    let size = word ? min(16, rect.height * 0.38) : min(26, rect.height * 0.64)
+    let weight: UIFont.Weight = word ? .medium : .regular
+    let font = fittedFont(key.label, max: size, weight: weight, width: rect.width - 8)
+    let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: face.legend]
+    let measured = (key.label as NSString).size(withAttributes: attributes)
+    let origin = CGPoint(
+      x: box.midX - measured.width / 2,
+      y: box.midY - measured.height / 2 - 0.4
+    )
+    (key.label as NSString).draw(at: origin, withAttributes: attributes)
+  }
+
+  private static func symbolName(for key: KudzuKey) -> String? {
+    switch key.role {
+    case .shift:
+      if key.label == "⇪" { return "capslock.fill" }
+      return key.lit ? "shift.fill" : "shift"
+    case .backspace:
+      return "delete.left"
+    case .nextKeyboard:
+      return "globe"
+    case .dismiss:
+      return "keyboard.chevron.compact.down"
+    case .text:
+      if key.insertText == "\n", key.label == "return" { return "arrow.turn.down.left" }
+      return nil
+    case .board:
+      return nil
+    }
+  }
+
+  private static func symbolPoint(_ rect: CGRect) -> CGFloat {
+    min(21, max(17, rect.height * 0.52))
+  }
+
+  private static func drawSymbol(_ name: String, in rect: CGRect, color: UIColor, point: CGFloat) {
+    let config = UIImage.SymbolConfiguration(pointSize: point, weight: .regular)
+    guard let image = UIImage(systemName: name, withConfiguration: config)?
+      .withTintColor(color, renderingMode: .alwaysOriginal)
+    else { return }
+    let size = image.size
+    let frame = CGRect(
+      x: rect.midX - size.width / 2,
+      y: rect.midY - size.height / 2,
+      width: size.width,
+      height: size.height
+    )
+    image.draw(in: frame)
+  }
+
+  private static func fittedFont(_ text: String, max: CGFloat, weight: UIFont.Weight, width: CGFloat) -> UIFont {
+    var size = max
+    var font = UIFont.systemFont(ofSize: size, weight: weight)
+    while size > 11 {
+      let measured = (text as NSString).size(withAttributes: [.font: font]).width
+      if measured <= width { return font }
+      size -= 1
+      font = UIFont.systemFont(ofSize: size, weight: weight)
+    }
+    return font
   }
 }

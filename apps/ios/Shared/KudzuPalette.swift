@@ -28,12 +28,12 @@ enum KudzuPalette {
   static func line(dark: Bool) -> UIColor { dark ? lineDark : line }
   static func sage(dark: Bool) -> UIColor { dark ? sageDark : sage }
 
-  /// Opaque keyboard chrome. No blur: a material view is extra memory and a
-  /// first-frame cost, and the system already paints the keyboard panel.
+  /// Opaque keyboard panel. Neutral, so the keys can sit on it the way the
+  /// reference keyboard does. No blur.
   static func board(dark: Bool) -> UIColor {
     dark
-      ? UIColor(red: 0.118, green: 0.122, blue: 0.114, alpha: 1)
-      : UIColor(red: 0.816, green: 0.827, blue: 0.784, alpha: 1)
+      ? UIColor(red: 0.122, green: 0.122, blue: 0.122, alpha: 1) // #1F1F1F
+      : UIColor(red: 0.835, green: 0.843, blue: 0.871, alpha: 1) // #D5D7DE
   }
 
   static func keyFill(dark: Bool) -> UIColor {
@@ -63,19 +63,17 @@ enum KudzuPalette {
 
 /// Keycap metrics and colors. Change these to retune the keyboard.
 ///
-/// Light letter keys follow the porcelain keycap photo in the app icon
-/// (`apps/desktop/design/app-icon/Kudzu.icon`, asset
-/// `01-paper-keycap-realistic-1024.png`): a white top, a warm gray bottom,
-/// and a cooler lip. `icon.json` turns glass, specular, and the group shadow
-/// off, so that depth lives in the photo and is redrawn here.
-/// The printed K on the icon is `#1447E6`. Shift-on legends use `iris`
-/// (`#3255E7`), the same blue family the app already paints with.
+/// The surface follows the reference keyboard: a neutral cap, a short
+/// vertical fade, a faint top edge, a thin lip, and a tight shadow.
+/// Iris (`#3255E7`, the same family as the printed K `#1447E6` on the app
+/// icon) is reserved for the return key and the semicolon legend.
 enum KudzuKeyStyle {
   enum Kind: String, CaseIterable, Hashable {
     case letter
     case special
     case accent
     case shiftOn
+    case primary
   }
 
   struct Face {
@@ -88,76 +86,105 @@ enum KudzuKeyStyle {
     var shadow: UIColor
   }
 
-  /// Slightly larger than the old flat 8pt corners.
-  static let cornerRadius: CGFloat = 10
-  /// How far the baked shadow extends past the key frame. Kept inside the key gap.
-  static let shadowReach: CGFloat = 3
-  static let shadowOffsetY: CGFloat = 1.15
-  static let shadowAlpha: CGFloat = 0.20
-  static let shadowAlphaDark: CGFloat = 0.55
-  static let pressedShadowOffsetY: CGFloat = 0.25
-  static let pressedShadowAlpha: CGFloat = 0.10
-  static let pressedShadowAlphaDark: CGFloat = 0.28
-  static let lipHeight: CGFloat = 1.7
-  static let pressedLipHeight: CGFloat = 0.55
+  /// Measured from the reference keys: a short radius, not a pill.
+  static let cornerRadius: CGFloat = 7
+  static let popupRadius: CGFloat = 12
+  static let panelRadius: CGFloat = 16
+  static let chipRadius: CGFloat = 16
+  /// Tight contact shadow. The lip does most of the separation.
+  static let shadowReach: CGFloat = 1.15
+  static let shadowOffsetY: CGFloat = 0.5
+  static let shadowAlpha: CGFloat = 0.10
+  static let shadowAlphaDark: CGFloat = 0.32
+  static let pressedShadowOffsetY: CGFloat = 0.1
+  static let pressedShadowAlpha: CGFloat = 0.05
+  static let pressedShadowAlphaDark: CGFloat = 0.14
+  static let lipHeight: CGFloat = 1.15
+  static let pressedLipHeight: CGFloat = 0.4
   /// The face moves down by this much while the finger is down.
-  static let sink: CGFloat = 1
-  /// How far a pressed face mixes toward its lip color.
-  static let pressedMix: CGFloat = 0.42
-  static let highlightEdgeAlpha: CGFloat = 0.85
-  static let pressedHighlightEdgeAlpha: CGFloat = 0.28
+  static let sink: CGFloat = 0.5
+  static let highlightEdgeAlpha: CGFloat = 0.18
+  static let pressedHighlightEdgeAlpha: CGFloat = 0
   /// Dirty rect padding so a press repaint covers the shadow.
-  static let dirtyOutset: CGFloat = 5
+  static let dirtyOutset: CGFloat = 4
 
   /// Template size for the resizable cap. Must stay larger than
   /// `2 * (shadowReach + cornerRadius) + 1` or the caps have nothing to stretch.
-  static let templateWidth: CGFloat = 52
-  static let templateHeight: CGFloat = 42
+  static let templateWidth: CGFloat = 48
+  static let templateHeight: CGFloat = 44
 
-  // Light mode. Letter values are the porcelain cap. Specials are darker,
-  // in the sage family, so they sit apart from the white keys the way the
-  // reference keyboard's modifier keys do.
+  // Light. White letters on a cool gray board. Modifiers are a step darker.
 
-  static let letterTopLight = UIColor(red: 1, green: 1, blue: 1, alpha: 1)
-  static let letterBottomLight = UIColor(red: 0.957, green: 0.957, blue: 0.933, alpha: 1) // #F4F4EE
-  static let letterLipLight = UIColor(red: 0.894, green: 0.902, blue: 0.859, alpha: 1) // #E4E6DB
+  static let letterTopLight = UIColor(white: 1, alpha: 1)
+  static let letterBottomLight = UIColor(red: 0.965, green: 0.969, blue: 0.976, alpha: 1) // #F6F7F9
+  static let letterLipLight = UIColor(red: 0.784, green: 0.796, blue: 0.831, alpha: 1) // #C8CBD4
 
-  static let specialTopLight = UIColor(red: 0.843, green: 0.863, blue: 0.808, alpha: 1) // #D7DCCE
-  static let specialBottomLight = UIColor(red: 0.788, green: 0.812, blue: 0.753, alpha: 1) // #C9CFC0
-  static let specialLipLight = UIColor(red: 0.718, green: 0.745, blue: 0.682, alpha: 1) // #B7BEAE
+  static let specialTopLight = UIColor(red: 0.718, green: 0.733, blue: 0.776, alpha: 1) // #B7BBC6
+  static let specialBottomLight = UIColor(red: 0.671, green: 0.690, blue: 0.737, alpha: 1) // #ABB0BC
+  static let specialLipLight = UIColor(red: 0.588, green: 0.608, blue: 0.667, alpha: 1) // #969BAA
 
-  static let accentTopLight = UIColor(red: 0.788, green: 0.824, blue: 0.729, alpha: 1) // #C9D2BA
-  static let accentBottomLight = UIColor(red: 0.718, green: 0.765, blue: 0.651, alpha: 1) // #B7C3A6
-  static let accentLipLight = UIColor(red: 0.655, green: 0.702, blue: 0.588, alpha: 1) // #A7B396
+  // Dark. Sampled from the reference: the face is a little darker than the
+  // panel (#1F1F1F), the top edge is a hairline, and the lip is near black.
 
-  // Dark mode. The board is near `paperDark`. Letter keys are a lifted warm
-  // gray, specials stay closer to the board, and shift-on is lighter still.
+  static let letterTopDark = UIColor(red: 0.094, green: 0.094, blue: 0.102, alpha: 1) // #18181A
+  static let letterBottomDark = UIColor(red: 0.118, green: 0.118, blue: 0.125, alpha: 1) // #1E1E20
+  static let letterLipDark = UIColor(red: 0.047, green: 0.047, blue: 0.051, alpha: 1) // #0C0C0D
 
-  static let letterTopDark = UIColor(red: 0.353, green: 0.369, blue: 0.337, alpha: 1) // #5A5E56
-  static let letterBottomDark = UIColor(red: 0.271, green: 0.286, blue: 0.259, alpha: 1) // #454942
-  static let letterLipDark = UIColor(red: 0.196, green: 0.212, blue: 0.184, alpha: 1) // #32362F
+  static let specialTopDark = UIColor(red: 0.071, green: 0.071, blue: 0.078, alpha: 1) // #121214
+  static let specialBottomDark = UIColor(red: 0.098, green: 0.098, blue: 0.106, alpha: 1) // #19191B
+  static let specialLipDark = UIColor(red: 0.035, green: 0.035, blue: 0.039, alpha: 1) // #09090A
 
-  static let specialTopDark = UIColor(red: 0.227, green: 0.243, blue: 0.220, alpha: 1) // #3A3E38
-  static let specialBottomDark = UIColor(red: 0.173, green: 0.188, blue: 0.169, alpha: 1) // #2C302B
-  static let specialLipDark = UIColor(red: 0.133, green: 0.149, blue: 0.122, alpha: 1) // #22261F
-
-  static let accentTopDark = UIColor(red: 0.290, green: 0.361, blue: 0.282, alpha: 1) // #4A5C48
-  static let accentBottomDark = UIColor(red: 0.227, green: 0.290, blue: 0.220, alpha: 1) // #3A4A38
-  static let accentLipDark = UIColor(red: 0.161, green: 0.220, blue: 0.161, alpha: 1) // sageDark
-
-  static let shiftTopDark = UIColor(red: 0.478, green: 0.506, blue: 0.455, alpha: 1) // #7A8174
-  static let shiftBottomDark = UIColor(red: 0.396, green: 0.420, blue: 0.376, alpha: 1) // #656B60
-  static let shiftLipDark = UIColor(red: 0.322, green: 0.345, blue: 0.306, alpha: 1) // #52584E
+  static let primaryTop = UIColor(red: 0.196, green: 0.333, blue: 0.906, alpha: 1) // iris
+  static let primaryBottom = UIColor(red: 0.165, green: 0.286, blue: 0.816, alpha: 1) // #2A49D0
+  static let primaryLip = UIColor(red: 0.110, green: 0.204, blue: 0.596, alpha: 1) // #1C3498
+  /// Iris lifted so a semicolon still reads on a near-black cap.
+  static let irisOnDark = UIColor(red: 0.718, green: 0.769, blue: 1, alpha: 1) // #B7C4FF
 
   static let highlightLight = UIColor(white: 1, alpha: 1)
   static let highlightDark = UIColor(white: 1, alpha: 1)
-  static let highlightAlphaLight: CGFloat = 0.55
-  static let highlightAlphaDark: CGFloat = 0.20
-  static let shadowLight = KudzuPalette.ink
+  static let highlightAlphaLight: CGFloat = 0.0
+  static let highlightAlphaDark: CGFloat = 0.12
+  static let shadowLight = UIColor(white: 0, alpha: 1)
   static let shadowDark = UIColor(white: 0, alpha: 1)
 
-  static func kind(special: Bool, accent: Bool, shiftOn: Bool) -> Kind {
+  static func chipFill(dark: Bool) -> UIColor {
+    dark
+      ? UIColor(red: 0.165, green: 0.165, blue: 0.180, alpha: 1) // #2A2A2E
+      : UIColor(white: 1, alpha: 1)
+  }
+
+  static func chipText(dark: Bool) -> UIColor {
+    dark ? UIColor(white: 0.96, alpha: 1) : KudzuPalette.ink
+  }
+
+  static func secondaryText(dark: Bool) -> UIColor {
+    dark ? UIColor(white: 0.62, alpha: 1) : KudzuPalette.muted
+  }
+
+  static func hairline(dark: Bool) -> UIColor {
+    dark ? UIColor(white: 1, alpha: 0.16) : UIColor(white: 0, alpha: 0.12)
+  }
+
+  /// The suggestion-row action. One solid circle, like the reference mic.
+  static func actionFill(dark _: Bool) -> UIColor {
+    UIColor(white: 1, alpha: 1)
+  }
+
+  static func actionGlyph(dark: Bool) -> UIColor {
+    dark ? UIColor(white: 0.12, alpha: 1) : KudzuPalette.ink
+  }
+
+  static func popupFill(dark: Bool) -> UIColor {
+    dark ? UIColor(red: 0.227, green: 0.227, blue: 0.247, alpha: 1) : UIColor(white: 1, alpha: 1)
+  }
+
+  static func popupText(dark: Bool) -> UIColor {
+    dark ? UIColor(white: 0.98, alpha: 1) : KudzuPalette.ink
+  }
+
+  static func kind(special: Bool, accent: Bool, shiftOn: Bool, primary: Bool) -> Kind {
     if shiftOn { return .shiftOn }
+    if primary { return .primary }
     if accent { return .accent }
     if special { return .special }
     return .letter
@@ -166,19 +193,33 @@ enum KudzuKeyStyle {
   static func face(_ kind: Kind, dark: Bool, pressed: Bool) -> Face {
     let base = resting(kind, dark: dark)
     guard pressed else { return base }
+    // Light keys darken. Dark keys lift, or a press disappears into the panel.
+    // The return key darkens in both appearances so the iris stays iris.
+    if dark, kind != .primary {
+      let lift = UIColor(white: 0.34, alpha: 1)
+      return Face(
+        top: mix(base.top, lift, 0.62),
+        bottom: mix(base.bottom, lift, 0.40),
+        lip: mix(base.lip, lift, 0.25),
+        legend: base.legend,
+        highlight: base.highlight,
+        highlightAlpha: 0,
+        shadow: base.shadow
+      )
+    }
     return Face(
-      top: mix(base.top, base.lip, pressedMix),
-      bottom: mix(base.bottom, base.lip, pressedMix + 0.12),
-      lip: mix(base.lip, .black, 0.18),
+      top: mix(base.top, base.lip, 0.50),
+      bottom: mix(base.bottom, base.lip, 0.62),
+      lip: mix(base.lip, .black, 0.20),
       legend: base.legend,
       highlight: base.highlight,
-      highlightAlpha: base.highlightAlpha * 0.35,
+      highlightAlpha: 0,
       shadow: base.shadow
     )
   }
 
   private static func resting(_ kind: Kind, dark: Bool) -> Face {
-    let legend = dark ? KudzuPalette.inkDark : KudzuPalette.ink
+    let legend = dark ? UIColor(white: 0.97, alpha: 1) : KudzuPalette.ink
     let highlight = dark ? highlightDark : highlightLight
     let highlightAlpha = dark ? highlightAlphaDark : highlightAlphaLight
     let shadow = dark ? shadowDark : shadowLight
@@ -190,7 +231,7 @@ enum KudzuKeyStyle {
         lip: dark ? letterLipDark : letterLipLight,
         legend: legend,
         highlight: highlight,
-        highlightAlpha: highlightAlpha,
+        highlightAlpha: dark ? highlightAlpha : 0,
         shadow: shadow
       )
     case .special:
@@ -200,31 +241,41 @@ enum KudzuKeyStyle {
         lip: dark ? specialLipDark : specialLipLight,
         legend: legend,
         highlight: highlight,
-        highlightAlpha: highlightAlpha * 0.85,
+        highlightAlpha: dark ? highlightAlpha * 0.6 : 0.45,
         shadow: shadow
       )
     case .accent:
+      let letter = resting(.letter, dark: dark)
       return Face(
-        top: dark ? accentTopDark : accentTopLight,
-        bottom: dark ? accentBottomDark : accentBottomLight,
-        lip: dark ? accentLipDark : accentLipLight,
-        legend: legend,
-        highlight: highlight,
-        highlightAlpha: highlightAlpha,
-        shadow: shadow
+        top: letter.top,
+        bottom: letter.bottom,
+        lip: letter.lip,
+        legend: dark ? irisOnDark : KudzuPalette.iris,
+        highlight: letter.highlight,
+        highlightAlpha: letter.highlightAlpha,
+        shadow: letter.shadow
       )
     case .shiftOn:
-      // Light mode cannot go brighter than the white letter key, so the
-      // resting shift (a special) turns white and the glyph turns iris.
-      // Dark mode lifts the cap above the letter keys as well.
-      let shiftHighlight = mix(highlight, KudzuPalette.iris, dark ? 0.35 : 0.22)
+      // Dark shift-on keeps the letter cap and switches to a filled white
+      // glyph. Light mode tints that glyph iris.
+      let letter = resting(.letter, dark: dark)
       return Face(
-        top: dark ? shiftTopDark : letterTopLight,
-        bottom: dark ? shiftBottomDark : letterBottomLight,
-        lip: dark ? shiftLipDark : letterLipLight,
-        legend: KudzuPalette.iris,
-        highlight: shiftHighlight,
-        highlightAlpha: dark ? 0.34 : 0.62,
+        top: letter.top,
+        bottom: letter.bottom,
+        lip: letter.lip,
+        legend: dark ? UIColor(white: 0.98, alpha: 1) : KudzuPalette.iris,
+        highlight: letter.highlight,
+        highlightAlpha: letter.highlightAlpha,
+        shadow: letter.shadow
+      )
+    case .primary:
+      return Face(
+        top: primaryTop,
+        bottom: primaryBottom,
+        lip: primaryLip,
+        legend: .white,
+        highlight: highlightLight,
+        highlightAlpha: 0.22,
         shadow: shadow
       )
     }

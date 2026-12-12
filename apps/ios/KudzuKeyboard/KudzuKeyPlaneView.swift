@@ -28,6 +28,8 @@ final class KudzuKeyPlaneView: UIView {
   private var deleteRepeating = false
   private var chrome = KudzuKeyChrome.empty
   private var currentEvent: UIEvent?
+  /// Set while rendering an offscreen snapshot so caps match that scale.
+  private var snapshotScale: CGFloat = 0
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -92,10 +94,26 @@ final class KudzuKeyPlaneView: UIView {
     renderedToken = baseToken
   }
 
+  /// Offscreen render of the resting board, used by the preview tool.
+  func renderSnapshot(scale: CGFloat, pressedID: Int? = nil) -> UIImage? {
+    snapshotScale = max(scale, 1)
+    defer { snapshotScale = 0 }
+    guard let image = renderBase() else { return nil }
+    guard let pressedID, let key = keys.first(where: { $0.id == pressedID }) else { return image }
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = max(scale, 1)
+    format.opaque = true
+    let renderer = UIGraphicsImageRenderer(bounds: bounds, format: format)
+    return renderer.image { context in
+      image.draw(at: .zero)
+      draw(key, fingerDown: true, erase: true, in: context.cgContext)
+    }
+  }
+
   private func renderBase() -> UIImage? {
     guard bounds.width > 1, bounds.height > 1 else { return nil }
     let format = UIGraphicsImageRendererFormat()
-    format.scale = max(traitCollection.displayScale, 1)
+    format.scale = drawingScale()
     format.opaque = true
     let renderer = UIGraphicsImageRenderer(bounds: bounds, format: format)
     KudzuKeyCap.prewarm(dark: dark, scale: format.scale)
@@ -106,6 +124,11 @@ final class KudzuKeyPlaneView: UIView {
         draw(key, fingerDown: false, erase: false, in: context.cgContext)
       }
     }
+  }
+
+  private func drawingScale() -> CGFloat {
+    if snapshotScale > 0 { return snapshotScale }
+    return max(traitCollection.displayScale, 1)
   }
 
   /// Resting caps are baked into `baseImage`. A finger-down key is erased
@@ -121,71 +144,20 @@ final class KudzuKeyPlaneView: UIView {
       context.fill(area.insetBy(dx: -0.5, dy: -0.5))
       context.restoreGState()
     }
-    let kind = KudzuKeyStyle.kind(
-      special: key.special,
-      accent: key.accent,
-      shiftOn: key.role == .shift && key.lit
-    )
+    let kind = KudzuKeyStyle.kind(for: key)
     let cap = KudzuKeyCap.image(
       kind: kind,
       dark: dark,
       pressed: fingerDown,
-      scale: traitCollection.displayScale
+      scale: drawingScale()
     )
     cap.draw(in: area)
-    let shift = fingerDown ? KudzuKeyStyle.sink : 0
-    let legendRect = rect.offsetBy(dx: 0, dy: shift)
-    if key.role == .nextKeyboard {
-      drawGlobe(in: legendRect, color: KudzuKeyStyle.face(kind, dark: dark, pressed: fingerDown).legend)
-      return
-    }
-    guard !key.label.isEmpty else { return }
-    let face = KudzuKeyStyle.face(kind, dark: dark, pressed: fingerDown)
-    let color = key.label == "space" ? KudzuPalette.muted(dark: dark) : face.legend
-    let maxSize = key.special || key.label.count > 1 ? rect.height * 0.34 : rect.height * 0.46
-    let weight: UIFont.Weight = key.special || key.label.count > 1 ? .medium : .regular
-    let font = fittedFont(key.label, max: maxSize, weight: weight, width: rect.width - 8)
-    let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
-    let size = (key.label as NSString).size(withAttributes: attributes)
-    let origin = CGPoint(
-      x: legendRect.midX - size.width / 2,
-      y: legendRect.midY - size.height / 2 - KudzuKeyStyle.lipHeight * 0.25
-    )
-    (key.label as NSString).draw(at: origin, withAttributes: attributes)
+    KudzuKeyLegend.draw(key: key, in: rect, dark: dark, pressed: fingerDown)
     _ = context
   }
 
   private func footprint(of key: KudzuKey) -> CGRect {
     cg(key.frame).insetBy(dx: -KudzuKeyStyle.shadowReach, dy: -KudzuKeyStyle.shadowReach)
-  }
-
-  private func fittedFont(_ text: String, max: CGFloat, weight: UIFont.Weight, width: CGFloat) -> UIFont {
-    var size = max
-    var font = UIFont.systemFont(ofSize: size, weight: weight)
-    while size > 11 {
-      let measured = (text as NSString).size(withAttributes: [.font: font]).width
-      if measured <= width { return font }
-      size -= 1
-      font = UIFont.systemFont(ofSize: size, weight: weight)
-    }
-    return font
-  }
-
-  private func drawGlobe(in rect: CGRect, color: UIColor) {
-    let side = min(rect.width, rect.height) * 0.36
-    let circle = CGRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side)
-    color.setStroke()
-    let outline = UIBezierPath(ovalIn: circle)
-    outline.lineWidth = 1.25
-    outline.stroke()
-    let meridian = UIBezierPath(ovalIn: circle.insetBy(dx: side * 0.28, dy: 0))
-    meridian.lineWidth = 1
-    meridian.stroke()
-    let equator = UIBezierPath()
-    equator.move(to: CGPoint(x: circle.minX, y: circle.midY))
-    equator.addLine(to: CGPoint(x: circle.maxX, y: circle.midY))
-    equator.lineWidth = 1
-    equator.stroke()
   }
 
   private func cg(_ rect: KudzuRect) -> CGRect {

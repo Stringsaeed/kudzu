@@ -22,10 +22,10 @@ final class KudzuPopupView: UIView {
     super.init(frame: frame)
     isUserInteractionEnabled = false
     isHidden = true
-    layer.cornerRadius = KudzuKeyStyle.cornerRadius
+    layer.cornerRadius = KudzuKeyStyle.popupRadius
     clipsToBounds = true
     label.textAlignment = .center
-    label.font = .systemFont(ofSize: 28, weight: .regular)
+    label.font = .systemFont(ofSize: 32, weight: .regular)
     label.translatesAutoresizingMaskIntoConstraints = false
     addSubview(label)
     NSLayoutConstraint.activate([
@@ -39,8 +39,8 @@ final class KudzuPopupView: UIView {
 
   func show(_ text: String, dark: Bool) {
     label.text = text
-    label.textColor = KudzuPalette.ink(dark: dark)
-    backgroundColor = KudzuPalette.keyFill(dark: dark)
+    label.textColor = KudzuKeyStyle.popupText(dark: dark)
+    backgroundColor = KudzuKeyStyle.popupFill(dark: dark)
     isHidden = false
   }
 }
@@ -57,7 +57,7 @@ final class KudzuAlternateBar: UIView {
     super.init(frame: frame)
     isUserInteractionEnabled = false
     isHidden = true
-    layer.cornerRadius = KudzuKeyStyle.cornerRadius
+    layer.cornerRadius = KudzuKeyStyle.popupRadius
     clipsToBounds = true
   }
 
@@ -75,6 +75,8 @@ final class KudzuAlternateBar: UIView {
         label.text = text
         label.textAlignment = .center
         label.font = .systemFont(ofSize: 22, weight: .regular)
+        label.layer.cornerRadius = 8
+        label.clipsToBounds = true
         addSubview(label)
         return label
       }
@@ -85,11 +87,13 @@ final class KudzuAlternateBar: UIView {
   }
 
   private func applySelection() {
-    backgroundColor = KudzuPalette.specialFill(dark: dark)
+    backgroundColor = dark ? KudzuKeyStyle.popupFill(dark: true) : KudzuPalette.specialFill(dark: false)
     for (index, label) in labels.enumerated() {
       let on = index == selected
-      label.textColor = on ? KudzuPalette.ink(dark: false) : KudzuPalette.ink(dark: dark)
-      label.backgroundColor = on ? KudzuPalette.keyFill(dark: false) : .clear
+      label.textColor = KudzuKeyStyle.popupText(dark: dark)
+      label.backgroundColor = on
+        ? (dark ? UIColor(white: 1, alpha: 0.16) : UIColor(white: 1, alpha: 1))
+        : .clear
     }
   }
 

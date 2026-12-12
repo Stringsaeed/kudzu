@@ -72,6 +72,9 @@ final class KeyboardViewController: UIInputViewController {
     input.autoresizingMask = system?.autoresizingMask ?? [.flexibleWidth, .flexibleHeight]
     input.translatesAutoresizingMaskIntoConstraints = system?.translatesAutoresizingMaskIntoConstraints ?? true
     input.backgroundColor = KudzuPalette.board(dark: false)
+    input.clipsToBounds = true
+    input.layer.cornerRadius = KudzuKeyStyle.panelRadius
+    input.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     inputView = input
     view = input
   }
@@ -358,7 +361,8 @@ final class KeyboardViewController: UIInputViewController {
     let pad = traitCollection.userInterfaceIdiom == .pad
     if pad { return 348 }
     if traitCollection.verticalSizeClass == .compact { return 196 }
-    return 272
+    // 44pt suggestion row, four 36pt key rows, 11pt gaps, and a short lower margin.
+    return 250
   }
 
   private func toolbarHeight() -> CGFloat {
