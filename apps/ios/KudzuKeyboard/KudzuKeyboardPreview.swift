@@ -6,18 +6,30 @@ import UIKit
 /// Compiled only into the preview app (`-D PREVIEW_TOOL`).
 @main
 final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
-  var window: UIWindow?
+  private static var started = false
 
-  func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
-  ) -> Bool {
-    let window = UIWindow(frame: UIScreen.main.bounds)
-    window.rootViewController = UIViewController()
-    window.makeKeyAndVisible()
-    self.window = window
+  static func note(_ message: String) {
+    let line = message + "\n"
+    fputs(line, stderr)
+    fflush(stderr)
+    let path = (NSHomeDirectory() as NSString).appendingPathComponent("preview-log.txt")
+    let data = Data(line.utf8)
+    if let handle = FileHandle(forWritingAtPath: path) {
+      handle.seekToEndOfFile()
+      handle.write(data)
+      try? handle.close()
+    } else {
+      FileManager.default.createFile(atPath: path, contents: data)
+    }
+  }
 
+  /// Scene-based launch on the current SDK, and the app delegate on older ones.
+  static func renderAll() {
+    if started { return }
+    started = true
+    note("render start")
     let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let shots: [(String, Bool, Bool, String?)] = [
       ("keyboard-light.png", false, false, nil),
       ("keyboard-light-shift.png", false, true, nil),
@@ -35,8 +47,17 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
       fputs("preview render failed\n", stderr)
       exit(1)
     }
-    fputs("wrote previews to \(directory.path)\n", stdout)
+    note("wrote previews to \(directory.path)")
     exit(0)
+  }
+
+  func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+  ) -> Bool {
+    Self.note("delegate launch")
+    Self.renderAll()
+    return true
   }
 
   @discardableResult
@@ -126,6 +147,18 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
       let side: CGFloat = 16
       icon.draw(in: CGRect(x: button.midX - side / 2, y: button.midY - side / 2, width: side, height: side))
     }
+  }
+}
+
+@objc(KudzuKeyboardPreviewScene)
+final class KudzuKeyboardPreviewScene: UIResponder, UIWindowSceneDelegate {
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    KudzuKeyboardPreviewApp.note("scene connect")
+    KudzuKeyboardPreviewApp.renderAll()
   }
 }
 

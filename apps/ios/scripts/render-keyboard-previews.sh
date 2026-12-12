@@ -54,14 +54,29 @@ xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" "$APP"
 # --console blocks until the process exits. The app writes PNGs and exits.
+set +e
 xcrun simctl launch --console --terminate-running-process "$UDID" sh.saeed.kudzu.keyboard-preview
+echo "launch status $?"
+set -e
 CONTAINER="$(xcrun simctl get_app_container "$UDID" sh.saeed.kudzu.keyboard-preview data)"
-cp "$CONTAINER/Documents/"*.png "$OUT"
+echo "container $CONTAINER"
+find "$CONTAINER" -type f -print
+if [ -f "$CONTAINER/preview-log.txt" ]; then
+  echo "---- preview log ----"
+  cat "$CONTAINER/preview-log.txt"
+fi
+mkdir -p "$OUT"
+find "$CONTAINER" -name '*.png' -exec cp {} "$OUT/" \;
 
 shopt -s nullglob
 files=("$OUT"/*.png)
 if [ "${#files[@]}" -lt 4 ]; then
   echo "preview pngs missing in $OUT" >&2
+  crash="$(find "$HOME/Library/Logs/DiagnosticReports" -name '*KudzuKeyboard*' -mmin -30 2>/dev/null | head -1 || true)"
+  if [ -n "$crash" ]; then
+    echo "---- crash $crash ----"
+    tail -n 60 "$crash"
+  fi
   exit 1
 fi
 ls -l "$OUT"
