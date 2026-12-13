@@ -2,7 +2,7 @@
 
 import { seedActivity } from "./mock-activity"
 import { renderLocal } from "./render-local"
-import type { ActivityEntry, AppInfo, AppState, ClipEntry, ClipKind, EngineStatus, Formatting, Group, Library, PhraseSuggestion, Settings, Snippet, SuggestionState } from "./types"
+import type { ActivityEntry, AppInfo, AppState, ClipEntry, ClipKind, EngineStatus, FormProfile, Formatting, Group, Library, PhraseSuggestion, Settings, Snippet, SuggestionState } from "./types"
 
 type Handler = (payload: unknown) => void
 
@@ -64,7 +64,55 @@ function seed(): Library {
     charsSaved: Math.round((s.content.length - s.triggers[0].length) * (180 / (i + 1.4))),
     lastUsedAt: daysAgo(i * 1.7),
   }))
-  return { formatVersion: 1, groups: [work, email, dev, personal], snippets, usage }
+  const profiles: FormProfile[] = [
+    {
+      id: "profile-personal",
+      name: "Personal",
+      fields: {
+        email: "saeed@example.com",
+        "given-name": "Saeed",
+        "address-line1": "221B Baker Street",
+        "address-level2": "London",
+        "postal-code": "NW1 6XE",
+        country: "United Kingdom",
+        tel: "+44 20 7946 0958",
+      },
+      createdAt: daysAgo(12),
+      updatedAt: daysAgo(2),
+    },
+  ]
+  return { formatVersion: 1, groups: [work, email, dev, personal], snippets, usage, profiles }
+}
+
+function cleanProfiles(existing: FormProfile[], incoming: FormProfile[]): FormProfile[] {
+  const now = iso()
+  const seen = new Set<string>()
+  return incoming.map((profile) => {
+    const name = profile.name.trim()
+    if (!name) throw new Error("Give the profile a name.")
+    if (seen.has(profile.id)) throw new Error("Each profile needs its own id.")
+    seen.add(profile.id)
+    const fields: Record<string, string> = {}
+    for (const [key, value] of Object.entries(profile.fields ?? {})) {
+      const trimmedKey = key.trim()
+      const trimmedValue = value.trim()
+      if (trimmedKey && trimmedValue) fields[trimmedKey] = trimmedValue
+    }
+    const custom = (profile.custom ?? [])
+      .map((field) => ({ name: field.name.trim(), value: field.value.trim() }))
+      .filter((field) => field.name && field.value)
+    const section = profile.section && profile.section !== "any" ? profile.section : undefined
+    const prev = existing.find((item) => item.id === profile.id)
+    const same =
+      prev &&
+      prev.name === name &&
+      (prev.section && prev.section !== "any" ? prev.section : undefined) === section &&
+      JSON.stringify(prev.fields ?? {}) === JSON.stringify(fields) &&
+      JSON.stringify(prev.custom ?? []) === JSON.stringify(custom)
+    if (prev && same) return { id: profile.id, name, section, fields, custom, createdAt: prev.createdAt, updatedAt: prev.updatedAt }
+    if (prev) return { id: profile.id, name, section, fields, custom, createdAt: prev.createdAt, updatedAt: now }
+    return { id: profile.id, name, section, fields, custom, createdAt: now, updatedAt: now }
+  })
 }
 
 const defaultSettings: Settings = {
@@ -260,6 +308,7 @@ class MockBackend {
   constructor() {
     const stored = typeof localStorage !== "undefined" ? localStorage.getItem("kudzu-mock") : null
     const library = stored ? (JSON.parse(stored) as Library) : seed()
+    library.profiles ??= []
     const settings = { ...defaultSettings, ...JSON.parse((typeof localStorage !== "undefined" && localStorage.getItem("kudzu-mock-settings")) || "{}") }
     const params = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams()
     if (params.has("light")) settings.theme = "light"
@@ -456,6 +505,27 @@ class MockBackend {
         this.commit()
         return r(g)
       }
+      case "save_form_profiles": {
+        const saved = cleanProfiles(lib.profiles ?? [], a.profiles as FormProfile[])
+        lib.profiles = saved
+        this.commit()
+        return r(saved)
+      }
+      case "export_form_profiles":
+        return r(
+          JSON.stringify(
+            {
+              kudzu: "form-profiles",
+              version: 1,
+              phase: 1,
+              note: "Exported from Kudzu for the browser extension on this Mac. Import it in the extension. It does not update on its own.",
+              exportedAt: iso(),
+              profiles: lib.profiles ?? [],
+            },
+            null,
+            2,
+          ),
+        )
       case "delete_group": {
         const id = a.id as string
         const doomed = new Set([id])

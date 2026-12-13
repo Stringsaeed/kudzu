@@ -202,6 +202,8 @@ pub fn run() {
             commands::save_group,
             commands::move_group,
             commands::delete_group,
+            commands::save_form_profiles,
+            commands::export_form_profiles,
             commands::update_settings,
             commands::set_paused,
             commands::engine_status,

@@ -195,6 +195,17 @@ pub fn merge_library(
         }
     }
 
+    for record in &incoming.profiles {
+        match merged.profiles.iter().position(|profile| profile.id == record.id) {
+            Some(index) => {
+                if record.updated_at > merged.profiles[index].updated_at {
+                    merged.profiles[index] = record.clone();
+                }
+            }
+            None => merged.profiles.push(record.clone()),
+        }
+    }
+
     dedupe::dedupe(&merged, &HashMap::new())
 }
 

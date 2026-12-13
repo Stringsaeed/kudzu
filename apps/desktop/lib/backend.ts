@@ -21,6 +21,7 @@ import type {
   EspansoDetection,
   FormRequest,
   Formatting,
+  FormProfile,
   Group,
   ImportSummary,
   Library,
@@ -89,6 +90,8 @@ export const api = {
   saveGroup: (group: Group) => call<Group>("save_group", { group }),
   createGroup: (name: string, parentId: string | null) => call<Group>("create_group", { name, parentId }),
   deleteGroup: (id: string, deleteSnippets: boolean) => call<void>("delete_group", { id, deleteSnippets }),
+  saveFormProfiles: (profiles: FormProfile[]) => call<FormProfile[]>("save_form_profiles", { profiles }),
+  exportFormProfiles: () => call<string>("export_form_profiles"),
   moveGroup: (id: string, parentId: string | null, index: number) =>
     call<void>("move_group", { id, parentId, index }),
   findConflicts: () => call<TriggerConflict[]>("find_conflicts"),

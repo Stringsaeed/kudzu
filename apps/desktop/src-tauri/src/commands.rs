@@ -9,6 +9,7 @@ use kudzu_core::interchange::backup::{BackupInfo, BackupReason};
 use kudzu_core::interchange::{coordinator, espanso, kudzu_json};
 use kudzu_core::matching::{find_conflicts as core_conflicts, TriggerConflict};
 use kudzu_core::template::{self, RenderContext, RenderResult};
+use kudzu_core::forms::{self, FormProfile};
 use kudzu_core::{GroupRecord, KudzuLibrary, SnippetRecord};
 use kudzu_engine::{system, AppInfo, EngineStatus};
 use serde::Serialize;
@@ -181,6 +182,24 @@ pub fn move_snippets(core: Core, ids: Vec<Uuid>, group_id: Option<Uuid>) {
         }
     }
     core.library_changed();
+}
+
+#[tauri::command]
+pub fn save_form_profiles(core: Core, profiles: Vec<FormProfile>) -> Res<Vec<FormProfile>> {
+    let saved = {
+        let mut store = core.store.lock();
+        let prepared = forms::prepare_profiles(&store.library.profiles, profiles, Utc::now())?;
+        store.library.profiles = prepared.clone();
+        prepared
+    };
+    core.library_changed();
+    Ok(saved)
+}
+
+#[tauri::command]
+pub fn export_form_profiles(core: Core) -> String {
+    let store = core.store.lock();
+    forms::export_profiles(&store.library.profiles, Utc::now())
 }
 
 #[tauri::command]
