@@ -6,6 +6,8 @@ on:
       [
         "apps/desktop/**",
         "apps/website/**",
+        "apps/extension/**",
+        "docs/**",
         "packages/**",
         "package.json",
         "pnpm-lock.yaml",
@@ -20,6 +22,8 @@ on:
       [
         "apps/desktop/**",
         "apps/website/**",
+        "apps/extension/**",
+        "docs/**",
         "packages/**",
         "package.json",
         "pnpm-lock.yaml",
@@ -65,6 +69,8 @@ jobs:
           pnpm --filter kudzu-desktop test:formatting
           pnpm --filter kudzu-website test:deployment
           pnpm build
+      - name: Form filler extension
+        run: node --test apps/extension/test/matcher.test.mjs
       - name: Rust (clippy, tests)
         working-directory: apps/desktop/src-tauri
         # snippet-suggestions is a default feature, so this is the release configuration.

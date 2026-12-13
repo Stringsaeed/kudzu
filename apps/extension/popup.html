@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kudzu Forms</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Kudzu Forms</h1>
+      <p id="phase">Using an exported profile. Export again in Kudzu after you edit it. A live connection to the app comes later.</p>
+    </header>
+    <section id="empty">
+      <p>Export your profiles from Kudzu Settings, Forms, then import the file here.</p>
+      <label class="file">
+        Import profile file
+        <input id="import" type="file" accept="application/json,.json" />
+      </label>
+    </section>
+    <section id="ready" hidden>
+      <div class="row">
+        <label>
+          Profile
+          <select id="profile"></select>
+        </label>
+        <label class="file quiet">
+          Replace file
+          <input id="replace" type="file" accept="application/json,.json" />
+        </label>
+      </div>
+      <p id="status"></p>
+      <ul id="preview"></ul>
+      <div class="actions">
+        <button id="scan" type="button">Scan again</button>
+        <button id="fill" type="button" disabled>Fill</button>
+      </div>
+    </section>
+    <footer>Shortcut: Alt Shift K. Password and card fields are skipped.</footer>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
