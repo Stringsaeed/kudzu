@@ -138,17 +138,27 @@ final class KudzuSnippetPanel: UIView, UITableViewDataSource, UITableViewDelegat
     layoutIfNeeded()
     table.reloadData()
     table.layoutIfNeeded()
+    for cell in table.visibleCells {
+      cell.layoutIfNeeded()
+    }
+    backgroundColor = .clear
+    layer.backgroundColor = UIColor.clear.cgColor
+    table.backgroundColor = .clear
+    table.layer.backgroundColor = UIColor.clear.cgColor
     if snippets.indices.contains(selectedRow) {
       let path = IndexPath(row: selectedRow, section: 0)
       table.selectRow(at: path, animated: false, scrollPosition: .none)
-      (table.cellForRow(at: path) as? SnippetCell)?.setSelected(true, animated: false)
+      if let cell = table.cellForRow(at: path) as? SnippetCell {
+        cell.setSelected(true, animated: false)
+        cell.layoutIfNeeded()
+      }
     }
     let format = UIGraphicsImageRendererFormat()
     format.scale = scale
     format.opaque = false
     let renderer = UIGraphicsImageRenderer(bounds: bounds, format: format)
-    return renderer.image { _ in
-      drawHierarchy(in: bounds, afterScreenUpdates: true)
+    return renderer.image { context in
+      layer.render(in: context.cgContext)
     }
   }
   #endif
@@ -182,13 +192,20 @@ private final class SnippetCell: UITableViewCell {
     contentView.addSubview(highlight)
 
     nameLabel.font = .systemFont(ofSize: 17, weight: .regular)
+    nameLabel.backgroundColor = .clear
+    nameLabel.isOpaque = false
     pin.image = UIImage(
       systemName: "pin",
       withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .regular)
     )
+    pin.contentMode = .scaleAspectFit
+    pin.backgroundColor = .clear
+    pin.isOpaque = false
     pin.setContentHuggingPriority(.required, for: .horizontal)
     pin.setContentCompressionResistancePriority(.required, for: .horizontal)
     previewLabel.font = .systemFont(ofSize: 15, weight: .regular)
+    previewLabel.backgroundColor = .clear
+    previewLabel.isOpaque = false
     previewLabel.numberOfLines = 1
     previewLabel.lineBreakMode = .byTruncatingTail
 
@@ -203,6 +220,8 @@ private final class SnippetCell: UITableViewCell {
     column.translatesAutoresizingMaskIntoConstraints = false
     contentView.addSubview(column)
     NSLayoutConstraint.activate([
+      pin.widthAnchor.constraint(equalToConstant: 14),
+      pin.heightAnchor.constraint(equalToConstant: 14),
       column.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
       column.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
       column.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),

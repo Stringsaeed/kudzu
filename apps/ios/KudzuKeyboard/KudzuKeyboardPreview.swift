@@ -129,10 +129,10 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
     let width: CGFloat = 390
     let height: CGFloat = 44 + CGFloat(KudzuKeyboardLayout.planeHeight(compact: false, pad: false))
     let panel = KudzuSnippetPanel(frame: CGRect(x: 0, y: 0, width: width, height: height))
-    panel.show(snippets: sampleSnippets(), dark: dark)
     host?.rootViewController?.view.addSubview(panel)
     panel.frame = CGRect(x: 0, y: 0, width: width, height: height)
     host?.layoutIfNeeded()
+    panel.show(snippets: sampleSnippets(), dark: dark)
     let shot = panel.renderForPreview(scale: 3, selectedRow: 1)
     panel.removeFromSuperview()
 
