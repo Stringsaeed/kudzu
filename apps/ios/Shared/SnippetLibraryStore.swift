@@ -34,8 +34,8 @@ enum SnippetLibraryStore {
         name: dictionary["name"] as? String ?? "",
         triggers: triggers,
         content: dictionary["content"] as? String ?? "",
-        isEnabled: dictionary["isEnabled"] as? Bool ?? true,
-        pinToToolbar: dictionary["pinToToolbar"] as? Bool ?? false,
+        isEnabled: jsonBool(dictionary["isEnabled"]) ?? true,
+        pinToToolbar: jsonBool(dictionary["pinToToolbar"]) ?? false,
         createdAt: dictionary["createdAt"] as? String ?? isoNow(),
         updatedAt: dictionary["updatedAt"] as? String ?? isoNow(),
         raw: dictionary
@@ -70,12 +70,16 @@ enum SnippetLibraryStore {
   }
 
   static func containerURL() throws -> URL {
+    #if os(iOS) || os(macOS)
     guard let url = FileManager.default.containerURL(
       forSecurityApplicationGroupIdentifier: appGroupId
     ) else {
       throw StoreError.appGroupUnavailable
     }
     return url
+    #else
+    throw StoreError.appGroupUnavailable
+    #endif
   }
 
   static func libraryURL() throws -> URL {
@@ -216,6 +220,46 @@ enum SnippetLibraryStore {
   }
 }
 
+/// Fields the keyboard needs. Disabled rows are dropped, and unknown JSON
+/// keys are not retained: the extension must not keep the host's full
+/// dictionaries alive.
+struct KeyboardSnippet: Equatable {
+  var id: String
+  var name: String
+  var triggers: [String]
+  var content: String
+  var pinToToolbar: Bool
+
+  var chipTitle: String {
+    let raw = name.isEmpty ? (triggers.first ?? "Snippet") : name
+    if raw.count <= 14 { return raw }
+    return String(raw.prefix(13)) + "…"
+  }
+
+  static func load(from data: Data) -> [KeyboardSnippet] {
+    guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let rows = root["snippets"] as? [[String: Any]]
+    else { return [] }
+    var result: [KeyboardSnippet] = []
+    result.reserveCapacity(rows.count)
+    for row in rows {
+      guard let id = row["id"] as? String, !id.isEmpty else { continue }
+      if jsonBool(row["isEnabled"]) == false { continue }
+      let triggers = (row["triggers"] as? [Any])?.compactMap { $0 as? String } ?? []
+      result.append(
+        KeyboardSnippet(
+          id: id,
+          name: row["name"] as? String ?? "",
+          triggers: triggers,
+          content: row["content"] as? String ?? "",
+          pinToToolbar: jsonBool(row["pinToToolbar"]) ?? false
+        )
+      )
+    }
+    return result
+  }
+}
+
 enum TriggerMatcher {
   struct Match {
     var snippet: SnippetLibraryStore.Snippet
@@ -244,6 +288,21 @@ enum TriggerMatcher {
     }
     return best
   }
+}
+
+/// JSON booleans are `Bool` on Apple and sometimes `CFBoolean` boxed as
+/// `NSNumber` on other Foundation builds. A numeric 0 or 1 stays a number.
+private func jsonBool(_ value: Any?) -> Bool? {
+  if let flag = value as? Bool { return flag }
+  #if os(iOS) || os(macOS)
+  // JSON booleans can arrive as CFBoolean, which is an NSNumber subclass.
+  // A numeric 0 or 1 does not, so this does not treat numbers as flags.
+  guard let number = value as? NSNumber else { return nil }
+  if CFGetTypeID(number as CFTypeRef) == CFBooleanGetTypeID() {
+    return number.boolValue
+  }
+  #endif
+  return nil
 }
 
 private func jsonString(_ object: [String: Any]) throws -> String {

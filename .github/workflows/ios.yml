@@ -1,0 +1,43 @@
+# Compiles the iOS app and keyboard for the simulator. The desktop workflow
+# does not build apps/ios, so this is what catches Swift errors in the extension.
+name: iOS
+
+on:
+  pull_request:
+    paths:
+      - "apps/ios/**"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/ios/**"
+      - ".github/workflows/ios.yml"
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    # Same Mac image as the desktop release build, which has the current Xcode.
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Kudzu for the iOS Simulator
+        run: |
+          xcodebuild \
+            -project apps/ios/Kudzu.xcodeproj \
+            -scheme Kudzu \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Render keyboard previews
+        run: bash apps/ios/scripts/render-keyboard-previews.sh "$GITHUB_WORKSPACE/keyboard-previews"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-previews
+          path: keyboard-previews/*.png
+          if-no-files-found: error

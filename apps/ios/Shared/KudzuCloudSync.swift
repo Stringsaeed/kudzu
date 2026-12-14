@@ -88,6 +88,14 @@ enum KudzuCloudSync {
             lastSyncAt: status.lastSyncAt
           )
         )
+      case .couldNotDetermine:
+        return finish(
+          Status(
+            state: "error",
+            message: "Could not determine iCloud account status. Try again shortly.",
+            lastSyncAt: status.lastSyncAt
+          )
+        )
       @unknown default:
         return finish(
           Status(
