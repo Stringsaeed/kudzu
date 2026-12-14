@@ -37,7 +37,14 @@ func center(_ key: KudzuKey) -> KudzuPoint {
   KudzuPoint(x: key.frame.midX, y: key.frame.midY)
 }
 
-func layout(_ board: KudzuBoard, field: KudzuFieldKind = .text, width: Double = 390, height: Double = 216) -> [KudzuKey] {
+func layout(
+  _ board: KudzuBoard,
+  field: KudzuFieldKind = .text,
+  width: Double = 390,
+  height: Double = 216,
+  insetLeft: Double = 0,
+  insetRight: Double = 0
+) -> [KudzuKey] {
   KudzuKeyboardLayout.keys(
     KudzuKeyboardLayout.Input(
       width: width,
@@ -49,7 +56,9 @@ func layout(_ board: KudzuBoard, field: KudzuFieldKind = .text, width: Double = 
       showsGlobe: true,
       showsDismiss: false,
       returnLabel: "return",
-      decimalSeparator: "."
+      decimalSeparator: ".",
+      insetLeft: insetLeft,
+      insetRight: insetRight
     )
   )
 }
@@ -184,6 +193,43 @@ func testTyping() {
   stale.noteExplicitInsert("hello")
   let plain = stale.commit("i")
   check(plain.text == "i" && plain.deletions == 0, "a chip replaces the typed prefix")
+}
+
+func testSpacing() {
+  let phoneH = KudzuKeyboardLayout.planeHeight(compact: false, pad: false)
+  check(phoneH == 187, "portrait plane fits 36pt caps, 11pt gaps, and a 5pt edge")
+  let phone = layout(.letters, width: 390, height: phoneH)
+  let top = phone.filter { $0.row == 0 }.map(\.frame.y).min() ?? -1
+  let bottom = phone.map(\.frame.maxY).max() ?? -1
+  check(abs(top - 5) < 0.01, "portrait top gap is the side margin, y \(top)")
+  check(abs(phoneH - bottom - 5) < 0.01, "portrait bottom gap is the side margin, leftover \(phoneH - bottom)")
+  check(abs((key(phone, label: "q")?.frame.height ?? 0) - 36) < 0.01, "portrait keys stay 36pt")
+
+  let se = layout(.letters, width: 375, height: phoneH)
+  let seBottom = se.map(\.frame.maxY).max() ?? 0
+  check(abs(phoneH - seBottom - 5) < 0.01, "SE portrait uses the plane, leftover \(phoneH - seBottom)")
+  check(abs((key(se, label: "q")?.frame.height ?? 0) - 36) < 0.01, "SE portrait keys stay 36pt")
+
+  let landH = KudzuKeyboardLayout.planeHeight(compact: true, pad: false)
+  let land = layout(.letters, width: 667, height: landH)
+  let landTop = land.filter { $0.row == 0 }.map(\.frame.y).min() ?? -1
+  let landBottom = land.map(\.frame.maxY).max() ?? 0
+  check(abs(landTop - 3) < 0.01, "SE landscape top gap is 3, got \(landTop)")
+  check(abs(landH - landBottom - 3) < 0.01, "SE landscape bottom gap is 3, leftover \(landH - landBottom)")
+
+  let wide = layout(.letters, width: 874, height: landH, insetLeft: 59, insetRight: 59)
+  let minX = wide.map(\.frame.x).min() ?? 0
+  let maxX = wide.map(\.frame.maxX).max() ?? 0
+  let wideBottom = wide.map(\.frame.maxY).max() ?? 0
+  check(minX >= 61, "landscape island keys clear the leading safe area, x \(minX)")
+  check(maxX <= 874 - 61, "landscape island keys clear the trailing safe area, x \(maxX)")
+  check(abs(landH - wideBottom - 3) < 0.01, "landscape island bottom gap stays 3, leftover \(landH - wideBottom)")
+
+  let padH = KudzuKeyboardLayout.planeHeight(compact: false, pad: true)
+  let pad = layout(.letters, width: 768, height: padH)
+  let padBottom = pad.map(\.frame.maxY).max() ?? 0
+  check(abs((key(pad, label: "q")?.frame.height ?? 0) - 54) < 0.01, "iPad keys stay 54pt")
+  check(abs(padH - padBottom - 5) < 0.01, "iPad bottom gap is 5, leftover \(padH - padBottom)")
 }
 
 func testTouches() {
@@ -439,6 +485,7 @@ if let mode = CommandLine.arguments.dropFirst().first, mode == "mem-host" || mod
 
 testTriggers()
 testTyping()
+testSpacing()
 testTouches()
 benchmark()
 

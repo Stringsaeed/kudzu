@@ -14,6 +14,8 @@ final class KudzuSnippetBar: UIView {
 
   override init(frame: CGRect) {
     super.init(frame: frame)
+    backgroundColor = .clear
+    isOpaque = false
     status.font = .systemFont(ofSize: 16, weight: .regular)
     status.translatesAutoresizingMaskIntoConstraints = false
     addSubview(status)
@@ -65,7 +67,8 @@ final class KudzuSnippetBar: UIView {
   func update(pinned: [KeyboardSnippet], enabledCount: Int, needsFullAccess: Bool, dark: Bool) {
     let themeChanged = dark != self.dark
     self.dark = dark
-    backgroundColor = KudzuPalette.board(dark: dark)
+    backgroundColor = .clear
+    isOpaque = false
     var button = UIButton.Configuration.plain()
     button.image = UIImage(
       systemName: "square.grid.2x2",

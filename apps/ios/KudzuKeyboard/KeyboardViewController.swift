@@ -67,14 +67,16 @@ final class KeyboardViewController: UIInputViewController {
   override func loadView() {
     super.loadView()
     let system = inputView
-    let input = KudzuInputView(frame: system?.frame ?? .zero, inputViewStyle: system?.inputViewStyle ?? .keyboard)
+    // `.default` is clear. `.keyboard` paints its own panel, which would hide
+    // the system backdrop behind this extension.
+    let input = KudzuInputView(frame: system?.frame ?? .zero, inputViewStyle: .default)
     input.allowsSelfSizing = false
     input.autoresizingMask = system?.autoresizingMask ?? [.flexibleWidth, .flexibleHeight]
     input.translatesAutoresizingMaskIntoConstraints = system?.translatesAutoresizingMaskIntoConstraints ?? true
-    input.backgroundColor = KudzuPalette.board(dark: false)
-    input.clipsToBounds = true
-    input.layer.cornerRadius = KudzuKeyStyle.panelRadius
-    input.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+    input.backgroundColor = .clear
+    input.isOpaque = false
+    input.clipsToBounds = false
+    input.layer.cornerRadius = 0
     inputView = input
     view = input
   }
@@ -83,7 +85,8 @@ final class KeyboardViewController: UIInputViewController {
     super.viewDidLoad()
     loadStarted = CFAbsoluteTimeGetCurrent()
     primaryLanguage = "en-US"
-    view.backgroundColor = KudzuPalette.board(dark: isDark)
+    view.backgroundColor = .clear
+    view.isOpaque = false
     installChrome()
     wirePlane()
     bar.update(pinned: [], enabledCount: 0, needsFullAccess: false, dark: isDark)
@@ -167,7 +170,32 @@ final class KeyboardViewController: UIInputViewController {
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
+    clearInsertedBackdrop()
     rebuildKeys()
+  }
+
+  /// `UIInputView` can insert its own fill behind our chrome. Hide that fill
+  /// so the host's keyboard material is what shows between the keys.
+  private func clearInsertedBackdrop() {
+    for subview in view.subviews {
+      if subview === plane || subview === bar || subview === popup || subview === alternates {
+        continue
+      }
+      if let panel, subview === panel { continue }
+      let name = String(describing: type(of: subview))
+      guard subview is UIVisualEffectView || name.contains("Backdrop") || name.contains("VisualEffect") else {
+        continue
+      }
+      subview.isHidden = true
+      subview.backgroundColor = .clear
+      subview.alpha = 0
+    }
+  }
+
+  override func viewSafeAreaInsetsDidChange() {
+    super.viewSafeAreaInsetsDidChange()
+    layoutToken = nil
+    view.setNeedsUpdateConstraints()
   }
 
   override func textDidChange(_ textInput: UITextInput?) {
@@ -211,15 +239,20 @@ final class KeyboardViewController: UIInputViewController {
 
     let barHeight = bar.heightAnchor.constraint(equalToConstant: toolbarHeight())
     barHeightConstraint = barHeight
+    // Top is the view edge. iOS already inserts space above the input view,
+    // so the suggestion row is not also pinned under safeAreaLayoutGuide.top.
+    // The key plane stops at the bottom safe area when iOS reports one inside
+    // this view. On Face ID phones the globe strip is usually outside, and
+    // that inset is then zero.
     NSLayoutConstraint.activate([
-      bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-      bar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      bar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+      bar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
       bar.topAnchor.constraint(equalTo: view.topAnchor),
       barHeight,
       plane.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       plane.trailingAnchor.constraint(equalTo: view.trailingAnchor),
       plane.topAnchor.constraint(equalTo: bar.bottomAnchor),
-      plane.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+      plane.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
     ])
   }
 
@@ -343,8 +376,10 @@ final class KeyboardViewController: UIInputViewController {
   // MARK: - Layout
 
   private func traitsChanged() {
-    view.backgroundColor = KudzuPalette.board(dark: isDark)
-    (view as? KudzuInputView)?.backgroundColor = KudzuPalette.board(dark: isDark)
+    view.backgroundColor = .clear
+    view.isOpaque = false
+    (view as? KudzuInputView)?.backgroundColor = .clear
+    (view as? KudzuInputView)?.isOpaque = false
     layoutToken = nil
     bar.update(
       pinned: snippets.filter(\.pinToToolbar),
@@ -359,10 +394,13 @@ final class KeyboardViewController: UIInputViewController {
 
   private func preferredHeight() -> CGFloat {
     let pad = traitCollection.userInterfaceIdiom == .pad
-    if pad { return 348 }
-    if traitCollection.verticalSizeClass == .compact { return 196 }
-    // 44pt suggestion row, four 36pt key rows, 11pt gaps, and a short lower margin.
-    return 250
+    let compact = !pad && traitCollection.verticalSizeClass == .compact
+    let bar: CGFloat = pad ? 48 : (compact ? 34 : 44)
+    let plane = CGFloat(KudzuKeyboardLayout.planeHeight(compact: compact, pad: pad))
+    // The system top gap and the Face ID globe strip sit outside this view.
+    // Add the bottom safe area only when UIKit reports it inside the view,
+    // so a zero inset (strip already outside) is not applied a second time.
+    return bar + plane + view.safeAreaInsets.bottom
   }
 
   private func toolbarHeight() -> CGFloat {

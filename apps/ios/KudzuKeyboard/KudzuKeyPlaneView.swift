@@ -35,8 +35,8 @@ final class KudzuKeyPlaneView: UIView {
     super.init(frame: frame)
     isMultipleTouchEnabled = true
     isExclusiveTouch = false
-    isOpaque = true
-    backgroundColor = KudzuPalette.board(dark: false)
+    isOpaque = false
+    backgroundColor = .clear
     contentMode = .redraw
   }
 
@@ -48,7 +48,8 @@ final class KudzuKeyPlaneView: UIView {
     self.dark = dark
     session.keys = keys
     session.boundsWidth = boundsWidth
-    backgroundColor = KudzuPalette.board(dark: dark)
+    backgroundColor = .clear
+    isOpaque = false
     guard changed else { return }
     baseToken += 1
     baseImage = nil
@@ -76,9 +77,10 @@ final class KudzuKeyPlaneView: UIView {
   }
 
   override func draw(_ rect: CGRect) {
+    guard let context = UIGraphicsGetCurrentContext() else { return }
+    context.clear(rect)
     refreshBaseImage()
     baseImage?.draw(at: .zero)
-    guard let context = UIGraphicsGetCurrentContext() else { return }
     for id in pressed {
       guard let key = keys.first(where: { $0.id == id }) else { continue }
       let keyRect = footprint(of: key)
@@ -102,7 +104,7 @@ final class KudzuKeyPlaneView: UIView {
     guard let pressedID, let key = keys.first(where: { $0.id == pressedID }) else { return image }
     let format = UIGraphicsImageRendererFormat()
     format.scale = max(scale, 1)
-    format.opaque = true
+    format.opaque = false
     let renderer = UIGraphicsImageRenderer(bounds: bounds, format: format)
     return renderer.image { context in
       image.draw(at: .zero)
@@ -114,12 +116,10 @@ final class KudzuKeyPlaneView: UIView {
     guard bounds.width > 1, bounds.height > 1 else { return nil }
     let format = UIGraphicsImageRendererFormat()
     format.scale = drawingScale()
-    format.opaque = true
+    format.opaque = false
     let renderer = UIGraphicsImageRenderer(bounds: bounds, format: format)
     KudzuKeyCap.prewarm(dark: dark, scale: format.scale)
     return renderer.image { context in
-      KudzuPalette.board(dark: dark).setFill()
-      context.fill(bounds)
       for key in keys {
         draw(key, fingerDown: false, erase: false, in: context.cgContext)
       }
@@ -131,18 +131,16 @@ final class KudzuKeyPlaneView: UIView {
     return max(traitCollection.displayScale, 1)
   }
 
-  /// Resting caps are baked into `baseImage`. A finger-down key is erased
-  /// back to the board color and the sunk cap is drawn on top, so the larger
-  /// resting shadow does not show around the smaller pressed one.
+  /// Resting caps are baked into `baseImage`. A finger-down key is cleared
+  /// back to transparent and the sunk cap is drawn on top, so the larger
+  /// resting shadow does not show around the smaller pressed one. The system
+  /// backdrop shows through the cleared pixels.
   private func draw(_ key: KudzuKey, fingerDown: Bool, erase: Bool, in context: CGContext) {
     let rect = cg(key.frame)
     guard rect.width > 1, rect.height > 1 else { return }
     let area = footprint(of: key)
     if erase {
-      context.saveGState()
-      context.setFillColor(KudzuPalette.board(dark: dark).cgColor)
-      context.fill(area.insetBy(dx: -0.5, dy: -0.5))
-      context.restoreGState()
+      context.clear(area.insetBy(dx: -0.5, dy: -0.5))
     }
     let kind = KudzuKeyStyle.kind(for: key)
     let cap = KudzuKeyCap.image(

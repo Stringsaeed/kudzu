@@ -28,7 +28,9 @@ xcrun --sdk iphonesimulator swiftc \
   "$ROOT/KudzuKeyboard/KudzuKeyChrome.swift" \
   "$ROOT/KudzuKeyboard/KudzuKeyFeedback.swift" \
   "$ROOT/KudzuKeyboard/KudzuKeyPlaneView.swift" \
+  "$ROOT/KudzuKeyboard/KudzuSnippetPanel.swift" \
   "$ROOT/KudzuKeyboard/KudzuKeyboardPreview.swift" \
+  "$ROOT/Shared/SnippetLibraryStore.swift" \
   "$ROOT/KudzuKeyboard/Engine/KudzuGeometry.swift" \
   "$ROOT/KudzuKeyboard/Engine/KudzuKeyboardLayout.swift" \
   "$ROOT/KudzuKeyboard/Engine/KudzuTouchSession.swift"
@@ -70,7 +72,7 @@ find "$CONTAINER" -name '*.png' -exec cp {} "$OUT/" \;
 
 shopt -s nullglob
 files=("$OUT"/*.png)
-if [ "${#files[@]}" -lt 4 ]; then
+if [ "${#files[@]}" -lt 8 ]; then
   echo "preview pngs missing in $OUT" >&2
   crash="$(find "$HOME/Library/Logs/DiagnosticReports" -name '*KudzuKeyboard*' -mmin -30 2>/dev/null | head -1 || true)"
   if [ -n "$crash" ]; then

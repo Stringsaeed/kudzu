@@ -28,12 +28,13 @@ enum KudzuPalette {
   static func line(dark: Bool) -> UIColor { dark ? lineDark : line }
   static func sage(dark: Bool) -> UIColor { dark ? sageDark : sage }
 
-  /// Opaque keyboard panel. Neutral, so the keys can sit on it the way the
-  /// reference keyboard does. No blur.
-  static func board(dark: Bool) -> UIColor {
+  /// Approximate system keyboard material. The extension does not paint this.
+  /// iOS draws it behind a clear input view. Previews composite onto it so
+  /// key contrast can be checked: about #2B2B2B in dark, #D1D3D9 in light.
+  static func systemBackdrop(dark: Bool) -> UIColor {
     dark
-      ? UIColor(red: 0.122, green: 0.122, blue: 0.122, alpha: 1) // #1F1F1F
-      : UIColor(red: 0.835, green: 0.843, blue: 0.871, alpha: 1) // #D5D7DE
+      ? UIColor(red: 0.169, green: 0.169, blue: 0.169, alpha: 1) // #2B2B2B
+      : UIColor(red: 0.820, green: 0.827, blue: 0.851, alpha: 1) // #D1D3D9
   }
 
   static func keyFill(dark: Bool) -> UIColor {
@@ -89,7 +90,6 @@ enum KudzuKeyStyle {
   /// Measured from the reference keys: a short radius, not a pill.
   static let cornerRadius: CGFloat = 7
   static let popupRadius: CGFloat = 12
-  static let panelRadius: CGFloat = 16
   static let chipRadius: CGFloat = 16
   /// Tight contact shadow. The lip does most of the separation.
   static let shadowReach: CGFloat = 1.15
@@ -123,8 +123,9 @@ enum KudzuKeyStyle {
   static let specialBottomLight = UIColor(red: 0.671, green: 0.690, blue: 0.737, alpha: 1) // #ABB0BC
   static let specialLipLight = UIColor(red: 0.588, green: 0.608, blue: 0.667, alpha: 1) // #969BAA
 
-  // Dark. Sampled from the reference: the face is a little darker than the
-  // panel (#1F1F1F), the top edge is a hairline, and the lip is near black.
+  // Dark. The face stays darker than the system backdrop (~#2B2B2B), the top
+  // edge is a hairline, and the lip is near black. Checked against that
+  // backdrop and the light material (~#D1D3D9); the fills still separate.
 
   static let letterTopDark = UIColor(red: 0.094, green: 0.094, blue: 0.102, alpha: 1) // #18181A
   static let letterBottomDark = UIColor(red: 0.118, green: 0.118, blue: 0.125, alpha: 1) // #1E1E20

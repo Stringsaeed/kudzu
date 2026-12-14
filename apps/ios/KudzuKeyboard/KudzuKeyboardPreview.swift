@@ -24,10 +24,10 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
   }
 
   /// Scene-based launch on the current SDK, and the app delegate on older ones.
-  static func renderAll() {
+  static func renderAll(host: UIWindow?) {
     if started { return }
     started = true
-    note("render start")
+    note(host == nil ? "render start without a window" : "render start")
     let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let shots: [(String, Bool, Bool, String?)] = [
@@ -43,6 +43,11 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
       let image = Self.render(dark: shot.1, uppercase: shot.2, pressedLabel: shot.3)
       if !Self.write(image, named: shot.0, to: directory) { failed = true }
     }
+    for dark in [false, true] {
+      let name = dark ? "snippets-dark.png" : "snippets-light.png"
+      let image = Self.renderSnippets(dark: dark, host: host)
+      if !Self.write(image, named: name, to: directory) { failed = true }
+    }
     if failed {
       fputs("preview render failed\n", stderr)
       exit(1)
@@ -56,7 +61,13 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
     Self.note("delegate launch")
-    Self.renderAll()
+    // The scene owns the window. If it never connects, still write the shots
+    // so the process does not sit until the runner kills it.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+      guard !Self.started else { return }
+      Self.note("no window, rendering without one")
+      Self.renderAll(host: nil)
+    }
     return true
   }
 
@@ -78,9 +89,10 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
 
   private static func render(dark: Bool, uppercase: Bool, pressedLabel: String?) -> UIImage {
     let width: CGFloat = 390
-    let height: CGFloat = 250
     let bar: CGFloat = 44
-    let planeFrame = CGRect(x: 0, y: bar, width: width, height: height - bar)
+    let planeH = CGFloat(KudzuKeyboardLayout.planeHeight(compact: false, pad: false))
+    let height = bar + planeH
+    let planeFrame = CGRect(x: 0, y: bar, width: width, height: planeH)
     let keys = KudzuKeyboardLayout.keys(
       .init(
         width: Double(planeFrame.width),
@@ -104,20 +116,56 @@ final class KudzuKeyboardPreviewApp: UIResponder, UIApplicationDelegate {
     format.scale = 3
     format.opaque = true
     let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
-    return renderer.image { context in
-      let board = KudzuPalette.board(dark: dark)
-      board.setFill()
+    return renderer.image { _ in
       let panel = CGRect(x: 0, y: 0, width: width, height: height)
-      let clip = UIBezierPath(
-        roundedRect: panel,
-        byRoundingCorners: [.topLeft, .topRight],
-        cornerRadii: CGSize(width: KudzuKeyStyle.panelRadius, height: KudzuKeyStyle.panelRadius)
-      )
-      clip.addClip()
-      context.fill(panel)
+      KudzuPalette.systemBackdrop(dark: dark).setFill()
+      UIBezierPath(rect: panel).fill()
       drawChips(dark: dark, width: width, bar: bar)
       keysImage?.draw(in: planeFrame)
     }
+  }
+
+  private static func renderSnippets(dark: Bool, host: UIWindow?) -> UIImage {
+    let width: CGFloat = 390
+    let height: CGFloat = 44 + CGFloat(KudzuKeyboardLayout.planeHeight(compact: false, pad: false))
+    let panel = KudzuSnippetPanel(frame: CGRect(x: 0, y: 0, width: width, height: height))
+    panel.show(snippets: sampleSnippets(), dark: dark)
+    host?.rootViewController?.view.addSubview(panel)
+    panel.frame = CGRect(x: 0, y: 0, width: width, height: height)
+    host?.layoutIfNeeded()
+    let shot = panel.renderForPreview(scale: 3, selectedRow: 1)
+    panel.removeFromSuperview()
+
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 3
+    format.opaque = true
+    let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
+    return renderer.image { _ in
+      KudzuPalette.systemBackdrop(dark: dark).setFill()
+      UIBezierPath(rect: CGRect(x: 0, y: 0, width: width, height: height)).fill()
+      shot.draw(in: CGRect(x: 0, y: 0, width: width, height: height))
+    }
+  }
+
+  private static func sampleSnippets() -> [KeyboardSnippet] {
+    [
+      KeyboardSnippet(
+        id: "sig", name: "Signature", triggers: [";sig"],
+        content: "Best regards, Saeed", pinToToolbar: true
+      ),
+      KeyboardSnippet(
+        id: "brb", name: "Be right back", triggers: [";brb"],
+        content: "Be right back!", pinToToolbar: true
+      ),
+      KeyboardSnippet(
+        id: "addr", name: "Home address", triggers: [";addr"],
+        content: "123 Kudzu Lane, San Francisco", pinToToolbar: false
+      ),
+      KeyboardSnippet(
+        id: "em", name: "Email", triggers: [";em"],
+        content: "hello@kudzu.site", pinToToolbar: false
+      ),
+    ]
   }
 
   private static func drawChips(dark: Bool, width: CGFloat, bar: CGFloat) {
@@ -158,7 +206,18 @@ final class KudzuKeyboardPreviewScene: UIResponder, UIWindowSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     KudzuKeyboardPreviewApp.note("scene connect")
-    KudzuKeyboardPreviewApp.renderAll()
+    guard let windowScene = scene as? UIWindowScene else {
+      KudzuKeyboardPreviewApp.renderAll(host: nil)
+      return
+    }
+    let window = UIWindow(windowScene: windowScene)
+    window.backgroundColor = .clear
+    let root = UIViewController()
+    root.view.backgroundColor = .clear
+    window.rootViewController = root
+    window.frame = CGRect(x: 0, y: 0, width: 390, height: 280)
+    window.makeKeyAndVisible()
+    KudzuKeyboardPreviewApp.renderAll(host: window)
   }
 }
 

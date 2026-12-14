@@ -16,6 +16,18 @@ enum KudzuKeyboardLayout {
     var insetRight: Double = 0
   }
 
+  /// Height of the key plane alone. The suggestion row sits above it.
+  /// Compact is a phone in landscape. Pad is iPad.
+  ///
+  /// iOS already reserves space above the input view, and on Face ID phones
+  /// a globe and dictation strip below it. This height is only the caps,
+  /// the row gaps, and a small edge equal to the side margin.
+  static func planeHeight(compact: Bool, pad: Bool) -> Double {
+    if pad { return 259 }
+    if compact { return 162 }
+    return 187
+  }
+
   static func keys(_ input: Input) -> [KudzuKey] {
     guard input.width > 40, input.height > 40 else { return [] }
     switch input.board {
@@ -223,26 +235,25 @@ enum KudzuKeyboardLayout {
   }
 
   /// Phone letter keys stay near 36pt so they stay close to square.
-  /// Extra room sits under the bottom row instead of stretching every key.
+  /// Top and bottom edges match the side margin. Leftover height is not
+  /// parked under the bottom row: the controller asks for `planeHeight`,
+  /// which already fits these caps.
   private static func metrics(_ input: Input, rows: Int = 4) -> Metrics {
     let compact = input.height < 170 || input.width < 340
     let gapX = compact ? 5.0 : 6.0
     let gapY = compact ? 6.0 : 11.0
     let side = compact ? 3.0 : 5.0
+    let edge = side
     let rowsD = Double(rows)
     let gaps = gapY * (rowsD - 1)
     if compact {
-      let padY = 3.0
-      let keyH = max(8, (input.height - padY * 2 - gaps) / rowsD)
-      return Metrics(gapX: gapX, gapY: gapY, padY: padY, side: side, keyH: keyH)
+      let keyH = max(8, (input.height - edge * 2 - gaps) / rowsD)
+      return Metrics(gapX: gapX, gapY: gapY, padY: edge, side: side, keyH: keyH)
     }
-    let preferred: Double = input.width >= 680 ? 54 : 36
-    let available = input.height - 8 - gaps
-    let keyH = min(preferred, max(28, available / rowsD))
-    let used = keyH * rowsD + gaps
-    let spare = max(0, input.height - used)
-    let padY = min(6, max(4, spare * 0.22))
-    return Metrics(gapX: gapX, gapY: gapY, padY: padY, side: side, keyH: keyH)
+    let preferred: Double = (input.width >= 680 && input.height >= 240) ? 54 : 36
+    let available = input.height - edge * 2 - gaps
+    let keyH = min(preferred, max(8, available / rowsD))
+    return Metrics(gapX: gapX, gapY: gapY, padY: edge, side: side, keyH: keyH)
   }
 
   // MARK: - Key construction
