@@ -50,11 +50,32 @@ export interface UsageRecord {
   lastUsedAt?: string
 }
 
+/** Which autocomplete section a profile is willing to fill. Omitted means every section. */
+export type ProfileSection = "any" | "shipping" | "billing"
+
+export interface CustomFormField {
+  name: string
+  value: string
+}
+
+/** A reusable set of form values. Standard keys are HTML autocomplete tokens. */
+export interface FormProfile {
+  id: string
+  name: string
+  section?: ProfileSection
+  fields?: Record<string, string>
+  custom?: CustomFormField[]
+  createdAt: string
+  updatedAt: string
+}
+
 export interface Library {
   formatVersion: number
   groups: Group[]
   snippets: Snippet[]
   usage: UsageRecord[]
+  /** Omitted when empty, so older libraries still load. */
+  profiles?: FormProfile[]
 }
 
 export type ThemePreference = "dark" | "light" | "system"

@@ -10,7 +10,7 @@
 //! | `KudzuSnippet`  | `snippet-<uuid>`    | the snippet's JSON (same shape as exports)  |
 //! | `KudzuGroup`    | `group-<uuid>`      | the group's JSON                            |
 //! | `KudzuUsage`    | `usage-<device id>` | that Mac's usage rows (only it writes them) |
-//! | `KudzuMeta`     | `meta`              | `{ "syncVersion": n }`                      |
+//! | `KudzuMeta`     | `meta`              | `{ "syncVersion": n }` and optional `profiles` |
 //!
 //! Types are prefixed because the container also holds the Swift app's SwiftData (`CD_…`) types.
 //!
@@ -33,6 +33,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
+use crate::forms::{merge_profiles, profiles_from_payload};
 use crate::types::{GroupRecord, KudzuLibrary, SnippetRecord, UsageRecord};
 
 /// The record format this build writes and fully understands. Bump only for changes older
@@ -167,7 +168,18 @@ struct UsagePayload {
     rows: Vec<UsageRecord>,
 }
 
-#[derive(Serialize, Deserialize)]
+/// What this build writes into the meta record. `profiles` is a new key; older apps keep it
+/// because unknown keys survive a merge, and they do not need a schema change or a sync version bump.
+#[derive(Serialize)]
+struct MetaBody {
+    #[serde(rename = "syncVersion")]
+    sync_version: i64,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    profiles: Vec<crate::forms::FormProfile>,
+}
+
+/// The version field alone. A `profiles` value this build cannot read does not block the check.
+#[derive(Deserialize)]
 struct MetaPayload {
     #[serde(rename = "syncVersion")]
     sync_version: i64,
@@ -179,7 +191,11 @@ pub fn encode(name: &str, library: &KudzuLibrary, index: &SyncIndex, device_id: 
     let base = index.records.get(name).map(|r| r.payload.as_str());
     if name == META_RECORD {
         let version = index.server_sync_version.max(SYNC_VERSION);
-        let payload = merge_json(&MetaPayload { sync_version: version }, base, &["syncVersion"]);
+        let payload = merge_json(
+            &MetaBody { sync_version: version, profiles: library.profiles.clone() },
+            base,
+            &["syncVersion", "profiles"],
+        );
         return Some(RemoteRecord { kind: RecordKind::Meta, name: name.into(), payload });
     }
     if name == usage_name(device_id) {
@@ -220,9 +236,9 @@ pub fn local_changes(library: &KudzuLibrary, index: &SyncIndex, device_id: &str)
     if library.usage.iter().any(|u| u.device_id == device_id) || index.records.contains_key(&usage_name(device_id)) {
         names.push(usage_name(device_id));
     }
-    if index.server_sync_version < SYNC_VERSION {
-        names.push(META_RECORD.into());
-    }
+    // Meta also carries form profiles, so it is compared on every pass, not only when the
+    // sync version is behind. An unchanged payload is filtered out below.
+    names.push(META_RECORD.into());
     for name in names {
         let Some(rec) = encode(&name, library, index, device_id) else { continue };
         match index.records.get(&name) {
@@ -292,6 +308,14 @@ pub fn apply_remote(
     for rec in records {
         match rec.kind {
             RecordKind::Meta => {
+                let base_payload = index.records.get(&rec.name).map(|indexed| indexed.payload.as_str()).unwrap_or("");
+                if let (Some(base), Some(remote)) = (profiles_from_payload(base_payload), profiles_from_payload(&rec.payload)) {
+                    let merged = merge_profiles(&library.profiles, &remote, &base);
+                    if merged != library.profiles {
+                        library.profiles = merged;
+                        out.library_changed = true;
+                    }
+                }
                 if let Ok(m) = serde_json::from_str::<MetaPayload>(&rec.payload) {
                     index.server_sync_version = index.server_sync_version.max(m.sync_version);
                 }
@@ -634,5 +658,56 @@ mod tests {
         assert!(encode(&snippet_name(uuid(1)), &library, &SyncIndex::default(), ME).is_none());
         assert_eq!(RecordKind::from_record_type("KudzuSnippet"), Some(RecordKind::Snippet));
         assert_eq!(RecordKind::from_record_type("Nope"), None);
+    }
+
+    fn profile(email: &str, minutes: i64) -> crate::forms::FormProfile {
+        let mut profile = crate::forms::FormProfile::new("Personal").with_field("email", email);
+        profile.id = uuid(7);
+        let t = Utc.timestamp_opt(1_780_000_000, 0).unwrap() + Duration::minutes(minutes);
+        profile.created_at = t;
+        profile.updated_at = t;
+        profile
+    }
+
+    #[test]
+    fn profiles_sync_inside_the_meta_record_without_a_version_bump() {
+        let mut library = lib(vec![]);
+        library.profiles = vec![profile("a@b.co", 0)];
+        let mut index = SyncIndex::default();
+        let changes = local_changes(&library, &index, ME);
+        assert!(changes.saves.contains(&META_RECORD.to_string()));
+        send(&library, &mut index, &changes);
+        assert!(index.records[META_RECORD].payload.contains("a@b.co"));
+        assert!(local_changes(&library, &index, ME).is_empty());
+
+        let mut remote_library = library.clone();
+        remote_library.profiles = vec![profile("new@b.co", 5)];
+        let remote = encode(META_RECORD, &remote_library, &index, OTHER).unwrap();
+        let applied = apply_remote(&mut library, &mut index, &[remote], &[], ME);
+        assert!(applied.library_changed);
+        assert_eq!(library.profiles[0].fields["email"], "new@b.co");
+        assert!(local_changes(&library, &index, ME).is_empty());
+
+        // A newer local edit beats an older remote copy, and still needs sending.
+        library.profiles = vec![profile("mine@b.co", 10)];
+        let mut older = library.clone();
+        older.profiles = vec![profile("theirs@b.co", 2)];
+        let remote = encode(META_RECORD, &older, &index, OTHER).unwrap();
+        apply_remote(&mut library, &mut index, &[remote], &[], ME);
+        assert_eq!(library.profiles[0].fields["email"], "mine@b.co");
+        assert_eq!(local_changes(&library, &index, ME).saves, vec![META_RECORD.to_string()]);
+
+        // An old meta record with no profiles key does not wipe an unsent local add
+        // when the base this Mac knew also had no profiles.
+        let mut fresh = lib(vec![]);
+        fresh.profiles = vec![profile("local@b.co", 1)];
+        let mut bare = SyncIndex { server_sync_version: SYNC_VERSION, ..SyncIndex::default() };
+        bare.records.insert(
+            META_RECORD.into(),
+            IndexedRecord { kind: RecordKind::Meta, payload: r#"{"syncVersion":1}"#.into() },
+        );
+        let echo = RemoteRecord { kind: RecordKind::Meta, name: META_RECORD.into(), payload: r#"{"syncVersion":1}"#.into() };
+        apply_remote(&mut fresh, &mut bare, &[echo], &[], ME);
+        assert_eq!(fresh.profiles[0].fields["email"], "local@b.co");
     }
 }

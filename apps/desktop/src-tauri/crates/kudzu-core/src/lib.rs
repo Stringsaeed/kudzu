@@ -8,12 +8,14 @@
 //! - [`clipboard`]: clipboard history model: classification, timings, retention, blobs.
 //! - [`secrets`]: password, key and token detection, so secrets are withheld from AI agents.
 //! - [`suggestions`]: on-device repeated-phrase detection for optional snippet suggestions.
+//! - [`forms`]: saved form profiles and the matcher that fills a web form from one of them.
 //! - [`agent`]: the MCP server that lets AI agents read and write snippets.
 
 pub mod activity;
 pub mod agent;
 pub mod clipboard;
 pub mod formatting;
+pub mod forms;
 pub mod interchange;
 pub mod matching;
 pub mod secrets;

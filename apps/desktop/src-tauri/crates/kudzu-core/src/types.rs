@@ -182,6 +182,10 @@ pub struct KudzuLibrary {
     pub snippets: Vec<SnippetRecord>,
     #[serde(default)]
     pub usage: Vec<UsageRecord>,
+    /// Reusable form values (Personal, Work, Shipping). Empty is omitted so old files stay
+    /// identical, and a missing key decodes as an empty list.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub profiles: Vec<crate::forms::FormProfile>,
 }
 
 impl KudzuLibrary {
@@ -191,7 +195,7 @@ impl KudzuLibrary {
 
 impl Default for KudzuLibrary {
     fn default() -> Self {
-        Self { format_version: Self::CURRENT_FORMAT_VERSION, groups: vec![], snippets: vec![], usage: vec![] }
+        Self { format_version: Self::CURRENT_FORMAT_VERSION, groups: vec![], snippets: vec![], usage: vec![], profiles: vec![] }
     }
 }
 

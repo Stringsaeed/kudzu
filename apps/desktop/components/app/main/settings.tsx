@@ -39,11 +39,13 @@ import { SelectionPill } from "../selection-pill"
 import { Shortcut } from "../shortcut"
 import { Activity } from "./activity"
 import { IMPORT_HINTS, runExport, runImport } from "./data-actions"
+import { FormProfiles } from "./form-profiles"
 import { SuggestionSettings } from "./suggestions"
 
 export const SETTINGS_SECTIONS: { id: SettingsSection; label: string }[] = [
   { id: "general", label: "General" },
   { id: "expansion", label: "Expansion" },
+  { id: "forms", label: "Forms" },
   { id: "activity", label: "Activity" },
   { id: "clipboard", label: "Clipboard" },
   { id: "agents", label: "AI agents" },
@@ -164,6 +166,7 @@ export function SettingsView({ section = "general", onOpenGroupSettings }: { sec
           <div className="mx-auto flex max-w-[680px] flex-col gap-8 px-8 py-8 stagger" key={section}>
             {section === "general" && <General />}
             {section === "expansion" && <Expansion />}
+            {section === "forms" && <FormProfiles />}
             {section === "activity" && <Activity onOpenGroupSettings={onOpenGroupSettings} />}
             {section === "clipboard" && <ClipboardSettings />}
             {section === "agents" && <Agents />}

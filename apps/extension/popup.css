@@ -1,0 +1,148 @@
+:root {
+  color-scheme: light dark;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1c1c1e;
+  background: #f4f4f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #f2f2f7;
+    background: #1c1c1e;
+  }
+  select, button, .file {
+    background: #2c2c2e;
+    color: inherit;
+    border-color: #3a3a3c;
+  }
+  li {
+    background: #2c2c2e;
+  }
+}
+
+body {
+  width: 320px;
+  margin: 0;
+  padding: 12px;
+}
+
+body.page {
+  width: auto;
+  max-width: 560px;
+  margin: 24px auto;
+}
+
+#result[data-state="error"], #status[data-state="error"], #empty-message {
+  color: #9f2d2d;
+}
+
+@media (prefers-color-scheme: dark) {
+  #result[data-state="error"], #status[data-state="error"], #empty-message {
+    color: #ffb4b4;
+  }
+}
+
+h1 {
+  margin: 0;
+  font-size: 14px;
+}
+
+header p, footer, #status, #empty p {
+  margin: 6px 0 0;
+  color: #6e6e73;
+  font-size: 12px;
+}
+
+section {
+  margin-top: 12px;
+}
+
+.row, .actions {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  font-size: 12px;
+}
+
+select, button, .file {
+  border: 1px solid #d2d2d7;
+  border-radius: 8px;
+  background: white;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#fill {
+  background: #3c3489;
+  color: white;
+  border-color: transparent;
+}
+
+.file {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file.quiet {
+  flex: 0;
+  white-space: nowrap;
+}
+
+ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow: auto;
+}
+
+li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: start;
+  background: white;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+li strong, li span {
+  display: block;
+}
+
+li span {
+  color: #6e6e73;
+  font-size: 12px;
+}
+
+footer {
+  margin-top: 12px;
+}

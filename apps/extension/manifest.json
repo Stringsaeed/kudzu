@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Kudzu Forms",
+  "version": "0.1.0",
+  "description": "Fill a web form from a Kudzu profile exported on this Mac. Nothing is sent off the machine.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "action": {
+    "default_title": "Kudzu Forms",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "import.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "open-forms": {
+      "suggested_key": {
+        "default": "Alt+Shift+K",
+        "mac": "Alt+Shift+K"
+      },
+      "description": "Open Kudzu Forms for this page"
+    }
+  }
+}

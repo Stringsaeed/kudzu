@@ -8,7 +8,7 @@ import { create } from "zustand"
 import { api, Events, on } from "./backend"
 import { usageById, type SnippetUsage } from "./stats"
 import type { ClipFilter } from "./clipboard"
-import type { AppState, EngineStatus, Group, Library, Settings, Snippet, SuggestionState, TriggerConflict } from "./types"
+import type { AppState, EngineStatus, FormProfile, Group, Library, Settings, Snippet, SuggestionState, TriggerConflict } from "./types"
 
 export type View =
   | { kind: "all" }
@@ -20,7 +20,7 @@ export type View =
   | { kind: "clipboard"; filter?: ClipFilter }
   | { kind: "settings"; section?: SettingsSection }
 
-export type SettingsSection = "general" | "expansion" | "activity" | "clipboard" | "agents" | "apps" | "data" | "shortcuts" | "about"
+export type SettingsSection = "general" | "expansion" | "forms" | "activity" | "clipboard" | "agents" | "apps" | "data" | "shortcuts" | "about"
 
 export type Focus = "sidebar" | "list" | "editor"
 
@@ -64,6 +64,7 @@ interface Store {
   createGroup: (name: string, parentId: string | null) => Promise<Group>
   saveGroup: (group: Group) => Promise<void>
   deleteGroup: (id: string, deleteSnippets: boolean) => Promise<void>
+  saveFormProfiles: (profiles: FormProfile[]) => Promise<FormProfile[]>
   updateSettings: (patch: Partial<Settings>) => Promise<void>
   setPaused: (paused: boolean) => Promise<void>
   refreshConflicts: () => void
@@ -74,7 +75,7 @@ interface Store {
   wipeSuggestions: () => Promise<void>
 }
 
-const emptyLibrary: Library = { formatVersion: 1, groups: [], snippets: [], usage: [] }
+const emptyLibrary: Library = { formatVersion: 1, groups: [], snippets: [], usage: [], profiles: [] }
 const defaultStatus: EngineStatus = {
   canPostEvents: false,
   canExpand: false,
@@ -291,6 +292,12 @@ export const useStore = create<Store>((set, get) => ({
   saveGroup: async (group) => {
     set((s) => ({ library: { ...s.library, groups: s.library.groups.map((g) => (g.id === group.id ? group : g)) } }))
     await api.saveGroup(group)
+  },
+
+  saveFormProfiles: async (profiles) => {
+    const saved = await api.saveFormProfiles(profiles)
+    set((s) => ({ library: { ...s.library, profiles: saved } }))
+    return saved
   },
 
   deleteGroup: async (id, deleteSnippets) => {

@@ -156,6 +156,7 @@ impl DedupePlan {
             groups,
             snippets,
             usage,
+            profiles: library.profiles.clone(),
         }
     }
 }
