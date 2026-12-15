@@ -279,7 +279,15 @@ fn fill_token(
     if confidence < SCORE_CONTAINS {
         return None;
     }
-    let stored = profile_value(profile, token)?;
+    let joined;
+    let stored = if let Some(value) = profile_value(profile, token) {
+        value
+    } else if token == "name" {
+        joined = joined_name(profile)?;
+        joined.as_str()
+    } else {
+        return None;
+    };
     let (value, preview) = written_value(field, stored)?;
     Some(FieldFill {
         key: token.to_string(),
@@ -288,6 +296,25 @@ fn fill_token(
         confidence,
         via,
     })
+}
+
+/// `name` with no stored value is the given name and family name written together.
+fn joined_name(profile: &FormProfile) -> Option<String> {
+    let parts: Vec<&str> = [
+        "honorific-prefix",
+        "given-name",
+        "additional-name",
+        "family-name",
+        "honorific-suffix",
+    ]
+    .into_iter()
+    .filter_map(|token| non_empty(profile.fields.get(token)))
+    .collect();
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join(" "))
+    }
 }
 
 fn profile_value<'a>(profile: &'a FormProfile, token: &str) -> Option<&'a str> {
@@ -795,5 +822,20 @@ mod tests {
         });
         let email = text("Email", "email");
         assert_eq!(match_field(&email, &profile), MatchOutcome::None);
+    }
+
+    #[test]
+    fn a_full_name_joins_first_and_last_when_name_is_empty() {
+        let mut profile = FormProfile::new("Personal");
+        profile.fields.insert("given-name".into(), "Saeed".into());
+        profile.fields.insert("family-name".into(), "Hassan".into());
+        let arabic = text("الاسم بالكامل", "n");
+        let matched = fill(&match_field(&arabic, &profile));
+        assert_eq!(matched.key, "name");
+        assert_eq!(matched.value, "Saeed Hassan");
+
+        profile.fields.insert("name".into(), "Saeed Ali Hassan".into());
+        let explicit = fill(&match_field(&arabic, &profile));
+        assert_eq!(explicit.value, "Saeed Ali Hassan");
     }
 }

@@ -405,6 +405,11 @@ const ENTRIES: &[Entry] = &[
         contains: true,
     },
     Entry {
+        phrase: "الاسم بالكامل",
+        token: "name",
+        contains: true,
+    },
+    Entry {
         phrase: "اسم الشركة",
         token: "organization",
         contains: true,
