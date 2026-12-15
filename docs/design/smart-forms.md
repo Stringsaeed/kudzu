@@ -87,7 +87,9 @@ Labels, names (`firstName`, `postalCode`, `address1`) and autocomplete (`shippin
 
 ### Arabic labels
 
-The same dictionary includes Arabic phrases used on checkouts: البريد الإلكتروني, الاسم الأول, اسم العائلة, الشركة, العنوان, الشقة, المدينة, المحافظة, الرمز البريدي, الهاتف, الدولة. Folding means البريد الالكتروني and الرمز البريدى hit the same entries. A select labelled الدولة matches مصر from a stored `EG`.
+The same dictionary includes Arabic phrases used on checkouts: البريد الإلكتروني, الاسم الأول, اسم العائلة, الاسم بالكامل, الشركة, العنوان, الشقة, المدينة, المحافظة, الرمز البريدي, الهاتف, الدولة. Folding means البريد الالكتروني and الرمز البريدى hit the same entries. A select labelled الدولة matches مصر from a stored `EG`.
+
+A control matched to `name` uses the stored full name. When that slot is empty, Kudzu writes the given name and family name together, so الاسم بالكامل becomes "Saeed Hassan" from those two fields. A stored `name` wins over that join.
 
 ## Trigger and preview
 
@@ -98,7 +100,9 @@ Phase 1 triggers, all in the extension:
 - The toolbar button opens a small popup.
 - The shortcut Alt+Shift+K (Option+Shift+K on a Mac) opens the same popup.
 
-The popup scans the active tab, lists each control it can fill (the label on the page, the value it will write, and how it matched), and writes them when the user presses Fill. Each row can be turned off before that. Nothing is written when the popup opens.
+The popup scans the active tab, lists each control it can fill (the label on the page, the value it will write, and how it matched), and writes them when the user presses Fill. Each row can be turned off before that. Nothing is written when the popup opens. If nothing was imported, the popup says "No profile imported." If the page has no match, it says "No fields matched." A scan or fill error is shown in the same place. The footer shows the shortcut Chrome actually assigned, or says that none is assigned. Fill from the popup works either way.
+
+Import does not use a file input inside the popup. Chrome closes an extension popup when a file dialog opens, and the read then dies with the page, so the profile never reaches `chrome.storage`. The import page (`import.html`, opened as the extension options page in its own tab) stays open for the dialog, writes storage, and says how many profiles it kept or why the file was rejected.
 
 Later, once the localhost bridge exists:
 
@@ -160,7 +164,8 @@ Chrome extension:
 1. Open `chrome://extensions`.
 2. Turn on Developer mode.
 3. Choose **Load unpacked** and select the `apps/extension` folder.
-4. Open the extension's popup and import `kudzu-form-profiles.json`.
-5. Visit a checkout (or any form with labels or autocomplete tokens), open the popup, and press **Fill**.
+4. After you pull a new build of the extension, click **Reload** on its card in `chrome://extensions`, then refresh the form tab.
+5. Open the extension's popup and choose **Import a profile file**. That opens a tab. Choose `kudzu-form-profiles.json` there. The tab should say it imported the profile. The popup itself has no file picker, because Chrome closes the popup when a file dialog opens.
+6. Visit a checkout (or `apps/extension/test/fixtures/checkout.html` served on localhost), open the popup or press the shortcut, and press **Fill**. The shortcut is Alt+Shift+K unless Chrome shows a different key at `chrome://extensions/shortcuts`.
 
 The extension talks to Chrome only. It does not require the Kudzu process to be running in phase 1, and it will not see edits until you export and import again.
