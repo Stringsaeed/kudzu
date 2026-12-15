@@ -12,11 +12,8 @@
       <p id="phase">Using an exported profile. Export again in Kudzu after you edit it. A live connection to the app comes later.</p>
     </header>
     <section id="empty">
-      <p>Export your profiles from Kudzu Settings, Forms, then import the file here.</p>
-      <label class="file">
-        Import profile file
-        <input id="import" type="file" accept="application/json,.json" />
-      </label>
+      <p id="empty-message">No profile imported.</p>
+      <button id="open-import" type="button">Import a profile file</button>
     </section>
     <section id="ready" hidden>
       <div class="row">
@@ -24,19 +21,16 @@
           Profile
           <select id="profile"></select>
         </label>
-        <label class="file quiet">
-          Replace file
-          <input id="replace" type="file" accept="application/json,.json" />
-        </label>
+        <button id="replace-import" type="button">Replace file</button>
       </div>
-      <p id="status"></p>
+      <p id="status" role="status"></p>
       <ul id="preview"></ul>
       <div class="actions">
         <button id="scan" type="button">Scan again</button>
         <button id="fill" type="button" disabled>Fill</button>
       </div>
     </section>
-    <footer>Shortcut: Alt Shift K. Password and card fields are skipped.</footer>
+    <footer id="shortcut">Password and card fields are skipped.</footer>
     <script type="module" src="popup.js"></script>
   </body>
 </html>

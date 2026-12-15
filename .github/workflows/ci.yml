@@ -70,10 +70,27 @@ jobs:
           pnpm --filter kudzu-website test:deployment
           pnpm build
       - name: Form filler extension
-        run: node --test apps/extension/test/matcher.test.mjs
+        run: node --test apps/extension/test/matcher.test.mjs apps/extension/test/profiles.test.mjs
       - name: Rust (clippy, tests)
         working-directory: apps/desktop/src-tauri
         # snippet-suggestions is a default feature, so this is the release configuration.
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
+
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y xdotool
+      - name: Form filler in Chromium
+        run: xvfb-run --auto-servernum node apps/extension/test/fill.e2e.mjs

@@ -8,6 +8,10 @@
     "default_title": "Kudzu Forms",
     "default_popup": "popup.html"
   },
+  "options_ui": {
+    "page": "import.html",
+    "open_in_tab": true
+  },
   "background": {
     "service_worker": "background.js"
   },

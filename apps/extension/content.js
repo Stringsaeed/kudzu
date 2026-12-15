@@ -77,7 +77,10 @@
   }
 
   function usable(el) {
-    if (el.disabled || el.readOnly) return false
+    if (el.disabled) return false
+    // readOnly exists on inputs and textareas. Selects do not use it, and a stray
+    // true would hide country and governorate dropdowns from the scan.
+    if ((el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.readOnly) return false
     if (el.getAttribute("aria-hidden") === "true") return false
     if (el.closest("[hidden]")) return false
     const type = (el.getAttribute("type") || "").toLowerCase()

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Import Kudzu profiles</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="page">
+    <header>
+      <h1>Import Kudzu profiles</h1>
+      <p>
+        Choose the <code>kudzu-form-profiles.json</code> file from Kudzu Settings, Forms.
+        This page stays open while the file dialog is up. The toolbar popup closes when that dialog opens, so the import lives here.
+      </p>
+    </header>
+    <label class="file">
+      Choose profile file
+      <input id="import" type="file" accept="application/json,.json" />
+    </label>
+    <p id="result" role="status"></p>
+    <ul id="list"></ul>
+    <script type="module" src="import.js"></script>
+  </body>
+</html>

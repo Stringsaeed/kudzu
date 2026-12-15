@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kudzu smart form test checkout</title>
+<style>
+  body { font: 14px system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+  fieldset { margin: 16px 0; padding: 12px; }
+  legend { font-weight: 600; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  label { display: block; margin: 8px 0 2px; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 6px; }
+  .note { color: #666; font-size: 12px; }
+  #log { background: #111; color: #9f9; padding: 8px; height: 180px; overflow: auto; font: 12px monospace; }
+</style>
+</head>
+<body>
+<h1>Test checkout</h1>
+<p class="note">Each field's note says what should happen. The log at the bottom shows input and change events, which React-style forms need.</p>
+
+<form id="checkout" onsubmit="event.preventDefault(); dump();">
+
+<fieldset>
+  <legend>1. Standard fields with autocomplete hints</legend>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email">
+  <div class="row">
+    <div><label for="fn">First name</label><input id="fn" name="firstName" autocomplete="given-name"></div>
+    <div><label for="ln">Last name</label><input id="ln" name="lastName" autocomplete="family-name"></div>
+  </div>
+  <label for="tel">Phone</label>
+  <input id="tel" name="phone" type="tel" autocomplete="tel">
+</fieldset>
+
+<fieldset>
+  <legend>2. No autocomplete, label only</legend>
+  <label for="company">Company (optional)</label>
+  <input id="company" name="f_17">
+  <span class="note">Should match from the label text alone, since the name is meaningless.</span>
+
+  <label>Street address
+    <input name="x1">
+  </label>
+  <span class="note">Label wraps the input, with no for or id.</span>
+
+  <label for="apt">Apartment, suite, etc.</label>
+  <input id="apt" name="x2">
+</fieldset>
+
+<fieldset>
+  <legend>3. Weak hints</legend>
+  <input name="city" placeholder="City">
+  <span class="note">Placeholder only, no label.</span>
+  <input aria-label="Postal code" name="z">
+  <span class="note">aria-label only.</span>
+  <span id="govLbl">Governorate</span>
+  <select aria-labelledby="govLbl" name="gov">
+    <option value="">Select…</option>
+    <option value="ALX">Alexandria</option>
+    <option value="C">Cairo</option>
+    <option value="GZ">Giza</option>
+  </select>
+  <span class="note">aria-labelledby. Option values are codes, so it should match on the visible text.</span>
+</fieldset>
+
+<fieldset>
+  <legend>4. Selects</legend>
+  <label for="country">Country / Region</label>
+  <select id="country" name="country" autocomplete="country">
+    <option value="">Choose</option>
+    <option value="AE">United Arab Emirates</option>
+    <option value="EG">Egypt</option>
+    <option value="SA">Saudi Arabia</option>
+  </select>
+  <label for="country2">Country (full names as values)</label>
+  <select id="country2" name="country2">
+    <option value="">Choose</option>
+    <option value="Egypt">Egypt (مصر)</option>
+    <option value="Jordan">Jordan</option>
+  </select>
+</fieldset>
+
+<fieldset dir="rtl" lang="ar">
+  <legend>5. Arabic labels</legend>
+  <label for="ar-name">الاسم بالكامل</label>
+  <input id="ar-name" name="n">
+  <span class="note">Full name, so first and last should be joined.</span>
+  <label for="ar-phone">رقم الهاتف</label>
+  <input id="ar-phone" name="p">
+  <label for="ar-city">المدينة</label>
+  <input id="ar-city" name="c">
+</fieldset>
+
+<fieldset>
+  <legend>6. Should NOT be filled</legend>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="new-password">
+  <label for="cc">Card number</label>
+  <input id="cc" name="cardnumber" autocomplete="cc-number" inputmode="numeric">
+  <label for="cvc">CVC</label>
+  <input id="cvc" name="cvc" autocomplete="cc-csc">
+  <label for="ro">Order ID (read-only)</label>
+  <input id="ro" readonly value="ORD-123">
+  <label for="dis">Email (disabled)</label>
+  <input id="dis" type="email" disabled>
+  <input type="hidden" name="email_hidden" autocomplete="email">
+  <label for="promo">Promo code</label>
+  <input id="promo" name="promo">
+  <label for="notes">Delivery notes</label>
+  <textarea id="notes" name="notes"></textarea>
+  <span class="note">Password, card, CVC, read-only, disabled and hidden must stay untouched. Promo and notes have no profile match.</span>
+</fieldset>
+
+<fieldset>
+  <legend>7. Pre-filled and dynamic</legend>
+  <label for="pre">First name (already filled)</label>
+  <input id="pre" autocomplete="given-name" value="Typed by hand">
+  <span class="note">Check whether it overwrites or leaves this alone.</span>
+  <label><input type="checkbox" id="diffBilling" style="width:auto"> Use a different billing address</label>
+  <div id="billing"></div>
+  <span class="note">Ticking the box adds billing fields after page load. Run Fill again after ticking.</span>
+</fieldset>
+
+<button type="submit">Show values</button>
+</form>
+
+<h3>Events</h3>
+<div id="log"></div>
+<pre id="out"></pre>
+
+<script>
+  const log = (m) => { const d = document.getElementById('log'); d.textContent += m + '\n'; d.scrollTop = d.scrollHeight; };
+  const id = (el) => el.id || el.name || el.getAttribute('aria-label') || el.placeholder || el.tagName;
+  document.addEventListener('input', e => log('input  ' + id(e.target) + ' = ' + e.target.value), true);
+  document.addEventListener('change', e => log('change ' + id(e.target) + ' = ' + e.target.value), true);
+
+  document.getElementById('diffBilling').addEventListener('change', e => {
+    document.getElementById('billing').innerHTML = e.target.checked ? `
+      <label for="b-addr">Billing address</label><input id="b-addr" autocomplete="billing address-line1">
+      <label for="b-city">Billing city</label><input id="b-city" autocomplete="billing address-level2">
+      <label for="b-zip">Billing ZIP</label><input id="b-zip" autocomplete="billing postal-code">` : '';
+  });
+
+  function dump() {
+    const rows = [...document.querySelectorAll('#checkout input:not([type=checkbox]), #checkout select, #checkout textarea')]
+      .map(el => id(el).padEnd(22) + ' ' + (el.value || '(empty)'));
+    document.getElementById('out').textContent = rows.join('\n');
+  }
+</script>
+</body>
+</html>

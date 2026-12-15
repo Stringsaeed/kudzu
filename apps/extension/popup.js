@@ -23,13 +23,54 @@ const VIA = {
   custom: "custom field",
 }
 
+function report(message, failed) {
+  status.textContent = message
+  status.dataset.state = failed ? "error" : "ok"
+}
+
 async function load() {
-  const stored = await chrome.storage.local.get(["profiles", "activeProfileId"])
-  profiles = Array.isArray(stored.profiles) ? stored.profiles : []
-  activeId = stored.activeProfileId || profiles[0]?.id || ""
+  try {
+    const stored = await chrome.storage.local.get(["profiles", "activeProfileId"])
+    profiles = Array.isArray(stored.profiles) ? stored.profiles : []
+    activeId = stored.activeProfileId || profiles[0]?.id || ""
+  } catch (error) {
+    profiles = []
+    document.querySelector("#empty-message").textContent = error instanceof Error ? error.message : "Could not read saved profiles."
+  }
   renderChooser()
-  if (profiles.length === 0) return
+  await showShortcut()
+  if (profiles.length === 0) {
+    if (!document.querySelector("#empty-message").textContent) {
+      document.querySelector("#empty-message").textContent = "No profile imported."
+    }
+    return
+  }
   await scan()
+}
+
+async function showShortcut() {
+  const footer = document.querySelector("#shortcut")
+  let shortcut = ""
+  try {
+    const commands = await chrome.commands.getAll()
+    shortcut = commands.find((command) => command.name === "open-forms")?.shortcut || ""
+  } catch {
+    shortcut = ""
+  }
+  const assigned = shortcut
+    ? `Shortcut: ${shortcut}.`
+    : "No shortcut is assigned. Set one at chrome://extensions/shortcuts. Fill still works from this popup."
+  let commandError = ""
+  try {
+    const stored = await chrome.storage.session.get("commandError")
+    commandError = stored.commandError || ""
+    if (commandError) await chrome.storage.session.remove("commandError")
+  } catch {
+    commandError = ""
+  }
+  footer.textContent = commandError
+    ? `${assigned} The shortcut failed: ${commandError} Password and card fields are skipped.`
+    : `${assigned} Password and card fields are skipped.`
 }
 
 function renderChooser() {
@@ -50,31 +91,20 @@ function activeProfile() {
   return profiles.find((profile) => profile.id === activeId) || profiles[0]
 }
 
-async function readFile(file) {
-  const text = await file.text()
-  const data = JSON.parse(text)
-  if (data.kudzu !== "form-profiles" || !Array.isArray(data.profiles)) {
-    throw new Error("This file is not a Kudzu form profile export.")
-  }
-  const next = data.profiles.filter((profile) => profile && profile.id && profile.name)
-  if (next.length === 0) throw new Error("That export has no profiles.")
-  profiles = next
-  activeId = next[0].id
-  await chrome.storage.local.set({ profiles, activeProfileId: activeId })
-  renderChooser()
-  await scan()
-}
-
 async function scan() {
   rows = []
   fillButton.disabled = true
-  status.textContent = "Scanning this page…"
+  report("Scanning this page…", false)
   preview.replaceChildren()
   const profile = activeProfile()
   if (!profile) return
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
     if (!tab?.id) throw new Error("No active tab.")
+    const url = tab.url || ""
+    if (url.startsWith("chrome:") || url.startsWith("chrome-extension:") || url.startsWith("edge:") || url.startsWith("about:")) {
+      throw new Error("Open the page with the form, then open Kudzu Forms again.")
+    }
     tabId = tab.id
     await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["content.js"] })
     const frames = await chrome.scripting.executeScript({
@@ -97,7 +127,7 @@ async function scan() {
       }
     }
   } catch (error) {
-    status.textContent = error instanceof Error ? error.message : "Kudzu could not read this page."
+    report(error instanceof Error ? error.message : "Kudzu could not read this page.", true)
     return
   }
   renderPreview()
@@ -106,12 +136,12 @@ async function scan() {
 function renderPreview() {
   preview.replaceChildren()
   if (rows.length === 0) {
-    status.textContent = "Nothing on this page matches this profile."
+    report("No fields matched.", false)
     fillButton.disabled = true
     return
   }
   const checked = rows.filter((row) => row.checked).length
-  status.textContent = checked === 1 ? "1 field ready." : `${checked} fields ready.`
+  report(checked === 1 ? "1 field ready." : `${checked} fields ready.`, false)
   fillButton.disabled = checked === 0
   fillButton.textContent = checked === 0 ? "Fill" : `Fill ${checked}`
   for (const row of rows) {
@@ -137,7 +167,10 @@ function renderPreview() {
 
 async function fill() {
   const chosen = rows.filter((row) => row.checked)
-  if (!tabId || chosen.length === 0) return
+  if (!tabId || chosen.length === 0) {
+    report("No fields matched.", false)
+    return
+  }
   fillButton.disabled = true
   const byFrame = new Map()
   for (const row of chosen) {
@@ -145,34 +178,28 @@ async function fill() {
     list.push({ index: row.index, value: row.value })
     byFrame.set(row.frameId, list)
   }
-  let filled = 0
-  for (const [frameId, items] of byFrame) {
-    const [result] = await chrome.scripting.executeScript({
-      target: { tabId, frameIds: [frameId] },
-      func: (pending) => globalThis.__kudzuForms?.fill?.(pending) ?? { filled: 0 },
-      args: [items],
-    })
-    filled += result?.result?.filled || 0
+  try {
+    let filled = 0
+    for (const [frameId, items] of byFrame) {
+      const [result] = await chrome.scripting.executeScript({
+        target: { tabId, frameIds: [frameId] },
+        func: (pending) => globalThis.__kudzuForms?.fill?.(pending) ?? { filled: 0 },
+        args: [items],
+      })
+      filled += result?.result?.filled || 0
+    }
+    report(filled === 1 ? "Filled 1 field." : `Filled ${filled} fields.`, false)
+    rows = []
+    preview.replaceChildren()
+  } catch (error) {
+    report(error instanceof Error ? error.message : "Kudzu could not fill this page.", true)
+    fillButton.disabled = false
   }
-  status.textContent = filled === 1 ? "Filled 1 field." : `Filled ${filled} fields.`
-  rows = []
-  preview.replaceChildren()
 }
 
-document.querySelector("#import").addEventListener("change", (event) => {
-  const file = event.target.files?.[0]
-  if (file) void readFile(file).catch((error) => {
-    status.textContent = ""
-    empty.querySelector("p").textContent = error instanceof Error ? error.message : "Could not read that file."
-  })
-})
-
-document.querySelector("#replace").addEventListener("change", (event) => {
-  const file = event.target.files?.[0]
-  if (file) void readFile(file).catch((error) => {
-    status.textContent = error instanceof Error ? error.message : "Could not read that file."
-  })
-})
+function openImport() {
+  chrome.runtime.openOptionsPage()
+}
 
 profileSelect.addEventListener("change", () => {
   activeId = profileSelect.value
@@ -180,6 +207,8 @@ profileSelect.addEventListener("change", () => {
   void scan()
 })
 
+document.querySelector("#open-import").addEventListener("click", openImport)
+document.querySelector("#replace-import").addEventListener("click", openImport)
 document.querySelector("#scan").addEventListener("click", () => void scan())
 fillButton.addEventListener("click", () => void fill())
 

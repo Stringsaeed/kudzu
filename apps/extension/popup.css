@@ -26,6 +26,22 @@ body {
   padding: 12px;
 }
 
+body.page {
+  width: auto;
+  max-width: 560px;
+  margin: 24px auto;
+}
+
+#result[data-state="error"], #status[data-state="error"], #empty-message {
+  color: #9f2d2d;
+}
+
+@media (prefers-color-scheme: dark) {
+  #result[data-state="error"], #status[data-state="error"], #empty-message {
+    color: #ffb4b4;
+  }
+}
+
 h1 {
   margin: 0;
   font-size: 14px;

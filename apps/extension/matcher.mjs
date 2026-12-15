@@ -89,6 +89,7 @@ const ENTRIES = [
   ["الاسم الاخير", "family-name", true],
   ["الاسم الأخير", "family-name", true],
   ["الاسم الكامل", "name", true],
+  ["الاسم بالكامل", "name", true],
   ["اسم الشركة", "organization", true],
   ["الشركة", "organization", true],
   ["البريد الالكتروني", "email", true],
@@ -264,6 +265,13 @@ function profileValue(profile, token) {
   const fields = profile.fields || {}
   const direct = (fields[token] || "").trim()
   if (direct) return direct
+  if (token === "name") {
+    const joined = ["honorific-prefix", "given-name", "additional-name", "family-name", "honorific-suffix"]
+      .map((part) => (fields[part] || "").trim())
+      .filter(Boolean)
+      .join(" ")
+    if (joined) return joined
+  }
   const fallback = { "country-name": "country", "street-address": "address-line1", "tel-national": "tel", "tel-local": "tel" }[token]
   if (!fallback) return ""
   return (fields[fallback] || "").trim()

@@ -135,6 +135,18 @@ test("arabic labels fill, including a country code against an arabic option", ()
   assert.equal(outcomes[11].kind, "none")
 })
 
+test("arabic full name joins first and last when name is empty", () => {
+  const profile = {
+    name: "Personal",
+    fields: { "given-name": "Saeed", "family-name": "Hassan" },
+  }
+  const matched = fill(matchField(text("الاسم بالكامل", "n"), profile))
+  assert.equal(matched.key, "name")
+  assert.equal(matched.value, "Saeed Hassan")
+  profile.fields.name = "Saeed Ali Hassan"
+  assert.equal(fill(matchField(text("الاسم بالكامل", "n"), profile)).value, "Saeed Ali Hassan")
+})
+
 test("password and card fields are skipped", () => {
   assert.equal(matchField(text("Password", "password", { inputType: "password" }), shopify).reason, "password")
   assert.equal(matchField(text("Code", "otp", { autocomplete: "one-time-code" }), shopify).reason, "password")
@@ -148,7 +160,13 @@ test("the extension manifest is unpacked chrome mv3", () => {
   assert.equal(manifest.manifest_version, 3)
   assert.equal(manifest.background.service_worker, "background.js")
   assert.equal(manifest.action.default_popup, "popup.html")
+  assert.equal(manifest.options_ui.page, "import.html")
+  assert.equal(manifest.options_ui.open_in_tab, true)
+  assert.equal(manifest.host_permissions, undefined)
   assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting", "storage"])
+  const popup = fs.readFileSync(new URL("../popup.html", import.meta.url), "utf8")
+  assert.doesNotMatch(popup, /type="file"/)
+  assert.match(fs.readFileSync(new URL("../import.html", import.meta.url), "utf8"), /type="file"/)
   const content = fs.readFileSync(new URL("../content.js", import.meta.url), "utf8")
   assert.match(content, /HTMLInputElement|getOwnPropertyDescriptor/)
   assert.match(content, /data-kudzu-field/)
