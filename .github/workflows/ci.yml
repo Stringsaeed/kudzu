@@ -91,6 +91,6 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: sudo apt-get update && sudo apt-get install -y xdotool
+      - run: sudo apt-get update && sudo apt-get install -y xdotool openbox x11-utils
       - name: Form filler in Chromium
         run: xvfb-run --auto-servernum node apps/extension/test/fill.e2e.mjs

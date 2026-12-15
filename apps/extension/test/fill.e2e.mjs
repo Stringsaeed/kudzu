@@ -2,7 +2,7 @@
 // does (file input on the import page), and fills the checkout fixture from
 // the popup. The shortcut opens that popup. Fill is the confirm button.
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawn } from "node:child_process"
 import fs from "node:fs"
 import http from "node:http"
 import net from "node:net"
@@ -76,6 +76,34 @@ function freePort() {
     })
     probe.on("error", reject)
   })
+}
+
+function windowManagerPresent() {
+  try {
+    const out = execFileSync("xprop", ["-root", "_NET_SUPPORTING_WM_CHECK"], { encoding: "utf8" })
+    return /window id/i.test(out)
+  } catch {
+    return false
+  }
+}
+
+// xvfb-run has no window manager. xdotool windowactivate then fails with
+// _NET_ACTIVE_WINDOW, and the shortcut key never reaches Chrome.
+function ensureWindowManager() {
+  if (windowManagerPresent()) return
+  let child
+  try {
+    child = spawn("openbox", [], { stdio: "ignore", detached: true })
+  } catch (error) {
+    throw new Error(`openbox is required to focus Chrome for the shortcut test: ${error.message}`)
+  }
+  child.unref()
+  const started = Date.now()
+  while (Date.now() - started < 5000) {
+    if (windowManagerPresent()) return
+    execFileSync("sleep", ["0.1"])
+  }
+  throw new Error("openbox did not become the window manager.")
 }
 
 function popupPages(cdp) {
@@ -180,6 +208,7 @@ const bad = path.join(userData, "notes.json")
 fs.writeFileSync(good, JSON.stringify(exportFile, null, 2))
 fs.writeFileSync(bad, "{\"hello\":true}\n")
 
+ensureWindowManager()
 const debugPort = await freePort()
 const context = await chromium.launchPersistentContext(userData, {
   headless: false,
